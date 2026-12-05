@@ -976,7 +976,22 @@ function frame(now) {
   for (let i = 0; i < 120; i++) ropes.forEach(r => r.step(STEP));
   update(START % LOOP, 0); composer.render(0); // compile shaders before the show
   const ld = document.getElementById('load'); ld.style.opacity = 0; setTimeout(() => ld.remove(), 700);
-  renderer.setAnimationLoop(frame);
+  if (qs.has('capture')) {
+    // deterministic frame-by-frame mode (video export): CSS transitions are driven by the same virtual clock
+    let vt = -1;
+    window.__frame = (t, dt) => {
+      if (t < vt) { rotY = 0; resetRopes(t); }
+      vt = t;
+      update(t, dt); updUI(t, frameNo++);
+      for (const an of document.getAnimations()) {
+        if (an.__t0 === undefined) { an.__t0 = t; an.pause(); }
+        an.currentTime = (t - an.__t0) * 1000;
+      }
+      composer.render(dt);
+      return true;
+    };
+    window.__ready = true;
+  } else renderer.setAnimationLoop(frame);
 })();
 </script>
 </body>
