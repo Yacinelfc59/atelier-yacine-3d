@@ -1,0 +1,983 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Atelier Yacine — Création de sites web · Dunkerque</title>
+<meta name="description" content="Atelier Yacine — studio de création de sites web à Dunkerque. On crée des sites qu'on a envie de toucher.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Work+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+@property --ink{syntax:'<color>';inherits:true;initial-value:#0B1440}
+@property --paper{syntax:'<color>';inherits:true;initial-value:#F4EFE7}
+:root{--navy:#0B1440;--sage:#8DAA92;--sage2:#B4CDB8;--cream:#F4EFE7}
+*{margin:0;padding:0;box-sizing:border-box;cursor:none!important}
+html,body{width:100%;height:100%;overflow:hidden;background:#0B1440;-webkit-font-smoothing:antialiased}
+::-webkit-scrollbar{display:none}
+#stage{position:absolute;left:50%;top:50%;width:1920px;height:1080px;transform-origin:50% 50%;overflow:hidden;background:var(--cream)}
+#c{position:absolute;inset:0;width:1920px;height:1080px;display:block}
+.ui{position:absolute;inset:0;pointer-events:none;font-family:'Work Sans',system-ui,sans-serif;--ink:#0B1440;--paper:#F4EFE7;color:var(--ink);transition:--ink 1.4s ease,--paper 1.4s ease}
+.ui.dark{--ink:#F4EFE7;--paper:#0B1440}
+
+/* header */
+.hdr{position:absolute;left:64px;right:64px;top:42px;display:flex;align-items:center;justify-content:space-between;font-size:16px;letter-spacing:.01em}
+.logo{display:flex;align-items:center;gap:16px}
+.mk{font-family:'Instrument Serif',serif;font-size:42px;line-height:1;letter-spacing:-.02em}
+.mk i{font-style:normal;color:var(--sage)}
+.logo .nm{font-weight:500;font-size:16px;letter-spacing:.02em}
+.logo .nm small{display:block;font-weight:400;font-size:13px;opacity:.6;letter-spacing:.06em}
+.hdr nav{display:flex;gap:40px}
+.hdr nav span{position:relative;opacity:.85}
+.hdr nav span:first-child::after{content:'';position:absolute;left:0;right:0;bottom:-6px;height:1px;background:currentColor}
+.hr{display:flex;align-items:center;gap:28px}
+.hr .loc{opacity:.7;font-size:14px;letter-spacing:.06em}
+.pill{border:1px solid currentColor;border-radius:999px;padding:13px 24px;font-weight:500;display:flex;gap:10px;align-items:center}
+.pill em{font-style:normal;display:inline-grid;place-items:center;width:22px;height:22px;border-radius:50%;background:var(--sage);color:#0B1440;font-size:12px}
+
+/* footer */
+.ftr{position:absolute;left:64px;right:64px;bottom:42px;display:flex;align-items:flex-end;justify-content:space-between}
+.count{display:flex;align-items:flex-end;gap:12px}
+.count b{font-family:'Instrument Serif',serif;font-weight:400;font-size:72px;line-height:.78;letter-spacing:-.03em;display:inline-block;overflow:hidden;height:58px}
+.count b span{display:block;transition:transform .9s cubic-bezier(.19,1,.22,1)}
+.count .tot{font-size:14px;opacity:.55;margin-bottom:4px}
+.count em{font-style:normal;font-size:14px;letter-spacing:.14em;text-transform:uppercase;margin:0 0 4px 18px}
+.bars{display:flex;gap:10px;margin-bottom:10px}
+.bars i{display:block;width:96px;height:2px;background:color-mix(in srgb,var(--ink) 18%,transparent);position:relative;overflow:hidden}
+.bars s{position:absolute;inset:0;background:var(--ink);transform-origin:left center;transform:scaleX(0)}
+.scr{display:flex;align-items:center;gap:16px;font-size:13px;letter-spacing:.16em;text-transform:uppercase;margin-bottom:4px}
+.scr .ln{width:1px;height:52px;background:color-mix(in srgb,var(--ink) 20%,transparent);position:relative;overflow:hidden}
+.scr .ln::after{content:'';position:absolute;left:0;top:-50%;width:1px;height:50%;background:var(--ink);animation:drip 1.8s cubic-bezier(.65,0,.35,1) infinite}
+@keyframes drip{to{top:100%}}
+.side{position:absolute;right:64px;top:50%;transform:translateY(-50%) rotate(90deg);transform-origin:right center;font-size:12px;letter-spacing:.3em;text-transform:uppercase;opacity:.5;white-space:nowrap;translate:50% 0}
+
+/* scenes */
+.sc{position:absolute;left:128px;top:226px;width:900px}
+.eyb{font-size:14px;letter-spacing:.16em;text-transform:uppercase;margin-bottom:30px;display:flex;align-items:center;gap:16px}
+.eyb::before{content:'';width:40px;height:1px;background:currentColor}
+.h{font-family:'Instrument Serif',serif;font-weight:400;font-size:116px;line-height:.93;letter-spacing:-.03em}
+.h i{font-style:italic;color:var(--sage)}
+.ui.dark .h i{color:var(--sage2)}
+.lead{font-size:19px;line-height:1.55;max-width:430px;margin-top:36px;opacity:.78;font-weight:400}
+.btn{margin-top:44px;display:inline-flex;align-items:center;gap:22px;background:var(--ink);color:var(--paper);border-radius:999px;padding:10px 10px 10px 34px;font-size:18px;font-weight:500;position:relative;overflow:hidden}
+.btn b{display:grid;place-items:center;width:54px;height:54px;border-radius:50%;background:var(--sage);color:#0B1440;font-weight:400;font-size:22px}
+.btn::after{content:'';position:absolute;top:0;bottom:0;width:60px;left:-90px;background:linear-gradient(90deg,transparent,rgba(255,255,255,.45),transparent);transform:skewX(-20deg)}
+.on .btn::after{animation:shine 1.4s 1.6s ease-in-out}
+@keyframes shine{to{left:120%}}
+
+/* reveals */
+.rv{display:block;overflow:hidden;padding-bottom:.11em;margin-bottom:-.11em}
+.rv>span{display:inline-block;transform:translateY(108%) rotate(3deg);transform-origin:left bottom;transition:transform 1.2s cubic-bezier(.19,1,.22,1) var(--d,0s)}
+.on .rv>span{transform:none}
+.off .rv>span{transform:translateY(-108%);transition:transform .75s cubic-bezier(.7,0,.84,0) calc(var(--d,0s)*.4)}
+.fd{opacity:0;transform:translateY(26px);transition:opacity .9s ease var(--d,0s),transform 1.2s cubic-bezier(.19,1,.22,1) var(--d,0s)}
+.on .fd{opacity:1;transform:none}
+.off .fd{opacity:0;transform:translateY(-18px);transition-duration:.5s;transition-delay:0s}
+.noanim,.noanim *{transition:none!important;animation:none!important}
+
+/* scene 3 */
+.s3{top:150px}
+.s3 .h{font-size:92px}
+.capw{position:absolute;left:0;top:0;width:0;height:0;will-change:transform}
+.cap{position:absolute;left:-180px;width:360px;text-align:center;font-size:15px;letter-spacing:.04em;color:var(--ink)}
+.cap b{font-family:'Instrument Serif',serif;font-weight:400;font-size:30px;letter-spacing:0;display:block;margin-bottom:4px}
+.cap span{opacity:.6;font-size:13px;letter-spacing:.14em;text-transform:uppercase}
+.s3idx{position:absolute;right:128px;top:174px;text-align:right;font-size:14px;letter-spacing:.14em;text-transform:uppercase;line-height:1.9;opacity:.8}
+
+/* scene 4 */
+.s4{top:250px}
+.menu{list-style:none}
+.menu li{font-weight:500;font-size:60px;line-height:1.14;letter-spacing:-.015em;text-transform:uppercase;opacity:.26;transition:opacity .6s ease,color .6s ease,transform .8s cubic-bezier(.19,1,.22,1)}
+.menu li em{font-style:normal;font-weight:400;font-size:14px;letter-spacing:.12em;display:inline-block;width:56px;vertical-align:top;transform:translateY(18px)}
+.menu li.act{opacity:1;color:var(--sage2);transform:translateX(18px)}
+.menu li .ar{display:inline-block;margin-left:22px;font-weight:300;opacity:0;transform:translateX(-20px);transition:all .6s cubic-bezier(.19,1,.22,1)}
+.menu li.act .ar{opacity:1;transform:none}
+.s4 .lead{margin-top:42px}
+
+/* scene 5 */
+.s5{top:236px}
+.s5 .h{font-size:124px}
+.s5 .row{display:flex;align-items:center;gap:34px;margin-top:48px}
+.s5 .row .btn{margin-top:0}
+.s5 .url{font-size:18px;letter-spacing:.06em;border-bottom:1px solid currentColor;padding-bottom:4px}
+
+#grain{position:absolute;inset:-50%;width:200%;height:200%;pointer-events:none;opacity:.055;background-size:220px 220px}
+#vig{position:absolute;inset:0;pointer-events:none;background:radial-gradient(ellipse at 55% 50%,transparent 55%,rgba(5,9,30,.45) 100%);opacity:0;transition:opacity 1.5s}
+#vig.on{opacity:1}
+#flash{position:absolute;inset:0;background:#F4EFE7;pointer-events:none;opacity:1}
+#load{position:absolute;inset:0;display:grid;place-items:center;font-family:'Instrument Serif',serif;font-size:64px;color:#0B1440;background:#F4EFE7;transition:opacity .6s}
+#load i{color:#8DAA92;font-style:normal}
+</style>
+<script type="importmap">
+{"imports":{
+  "three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js",
+  "three/addons/":"https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"
+}}
+</script>
+</head>
+<body>
+<div id="stage">
+  <canvas id="c" width="1920" height="1080"></canvas>
+  <div id="vig"></div>
+
+  <div class="ui" id="ui">
+    <header class="hdr">
+      <div class="logo"><span class="mk">A<i>·</i>y</span><span class="nm">Atelier Yacine<small>Studio web — Dunkerque</small></span></div>
+      <nav><span>Projets</span><span>Studio</span><span>Services</span><span>Journal</span></nav>
+      <div class="hr"><span class="loc">51°02′N — 2°22′E</span><span class="pill">Parlons projet <em>↗</em></span></div>
+    </header>
+
+    <section class="sc s1" data-a="0.45" data-b="4.75">
+      <p class="eyb fd" style="--d:.05s">(01) — Studio web créatif, Dunkerque</p>
+      <h1 class="h">
+        <span class="rv"><span style="--d:.1s">On crée des sites</span></span>
+        <span class="rv"><span style="--d:.2s">qu'on a <i>envie</i></span></span>
+        <span class="rv"><span style="--d:.3s">de toucher.</span></span>
+      </h1>
+      <div class="btn fd" style="--d:.7s"><span>Voir nos projets</span><b>→</b></div>
+    </section>
+
+    <section class="sc s2" data-a="5.35" data-b="9.85">
+      <p class="eyb fd" style="--d:.05s">(02) — Matière &amp; mouvement</p>
+      <h2 class="h">
+        <span class="rv"><span style="--d:.1s">Chaque <i>maillon</i></span></span>
+        <span class="rv"><span style="--d:.2s">compte.</span></span>
+      </h2>
+      <p class="lead fd" style="--d:.55s">3D, animations, micro-interactions&nbsp;: des détails qu'on remarque — et qu'on retient. Codé à la main, pensé pour convertir.</p>
+    </section>
+
+    <section class="sc s3" data-a="11.1" data-b="14.7">
+      <p class="eyb fd" style="--d:.05s">(03) — Projets sélectionnés</p>
+      <h2 class="h"><span class="rv"><span style="--d:.12s">Des sites qui <i>marquent</i>.</span></span></h2>
+    </section>
+    <div class="s3idx sc" data-a="11.4" data-b="14.7" style="left:auto;width:auto">
+      <p class="fd" style="--d:.2s">Sélection 2026</p>
+      <p class="fd" style="--d:.3s">03 projets</p>
+    </div>
+    <div class="sc s3c" data-a="11.6" data-b="14.6" style="left:0;top:0;width:0">
+      <div class="capw" id="cap0"><div class="cap fd" style="--d:0s"><b>Salon Karim</b><span>Barbier · Site vitrine</span></div></div>
+      <div class="capw" id="cap1"><div class="cap fd" style="--d:.12s"><b>Boulangerie</b><span>Artisan · Click &amp; collect</span></div></div>
+      <div class="capw" id="cap2"><div class="cap fd" style="--d:.24s"><b>Atelier Yacine</b><span>Studio · Expérience 3D</span></div></div>
+    </div>
+
+    <section class="sc s4" data-a="15.6" data-b="19.95">
+      <p class="eyb fd" style="--d:.05s">(04) — Ce qu'on fait</p>
+      <ul class="menu" id="menu">
+        <li><span class="rv"><span style="--d:.1s"><em>01</em>Direction artistique<span class="ar">→</span></span></span></li>
+        <li><span class="rv"><span style="--d:.18s"><em>02</em>Web design<span class="ar">→</span></span></span></li>
+        <li><span class="rv"><span style="--d:.26s"><em>03</em>3D &amp; Motion<span class="ar">→</span></span></span></li>
+        <li><span class="rv"><span style="--d:.34s"><em>04</em>Développement<span class="ar">→</span></span></span></li>
+      </ul>
+      <p class="lead fd" style="--d:.7s">Du premier croquis à la mise en ligne&nbsp;: un seul atelier, zéro template.</p>
+    </section>
+
+    <section class="sc s5" data-a="21.0" data-b="99">
+      <p class="eyb fd" style="--d:.05s">(05) — Contact</p>
+      <h2 class="h">
+        <span class="rv"><span style="--d:.1s">Créons un site</span></span>
+        <span class="rv"><span style="--d:.2s">qu'on a <i>envie</i></span></span>
+        <span class="rv"><span style="--d:.3s">de toucher.</span></span>
+      </h2>
+      <div class="row fd" style="--d:.75s"><div class="btn"><span>Démarrer un projet</span><b>→</b></div><span class="url">atelieryacine.fr</span></div>
+    </section>
+
+    <footer class="ftr">
+      <div class="count"><b><span id="cnum">01</span></b><span class="tot">/ 05</span><em id="clab">Intro</em></div>
+      <div class="bars" id="bars"><i><s></s></i><i><s></s></i><i><s></s></i><i><s></s></i><i><s></s></i></div>
+      <div class="scr">Scroll <span class="ln"></span></div>
+    </footer>
+    <div class="side">Création de sites web — Dunkerque — Hauts-de-France</div>
+  </div>
+
+  <div id="grain"></div>
+  <div id="flash"></div>
+  <div id="load">A<i>·</i>y</div>
+</div>
+
+<script type="module">
+import * as THREE from 'three';
+import { EffectComposer } from 'three/addons/postprocessing/EffectComposer.js';
+import { RenderPass } from 'three/addons/postprocessing/RenderPass.js';
+import { UnrealBloomPass } from 'three/addons/postprocessing/UnrealBloomPass.js';
+import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
+import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
+import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js';
+import { Reflector } from 'three/addons/objects/Reflector.js';
+
+/* ============================== base ============================== */
+const W = 1920, H = 1080, LOOP = 25;
+const qs = new URLSearchParams(location.search);
+const START = parseFloat(qs.get('t') || '0') || 0, FREEZE = qs.has('freeze');
+const SERIF = '"Instrument Serif", Georgia, serif', SANS = '"Work Sans", Arial, sans-serif';
+
+const stage = document.getElementById('stage');
+function fit() {
+  const s = Math.min(innerWidth / W, innerHeight / H);
+  stage.style.transform = `translate(-50%,-50%) scale(${s})`;
+}
+addEventListener('resize', fit); fit();
+
+const clamp = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x));
+const lerp = (a, b, x) => a + (b - a) * x;
+const ramp = (t, a, b) => clamp((t - a) / (b - a));
+const eio = x => x < .5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2;
+const eout = x => 1 - Math.pow(1 - x, 3);
+const sm = (t, a, b) => eio(ramp(t, a, b));
+const win = (t, a, b, c, d) => sm(t, a, b) * (1 - sm(t, c, d));
+const bump = (t, a, b) => { const r = ramp(t, a, b); return Math.sin(Math.PI * r); };
+const V = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z);
+
+/* ---- ACES inverse: so flat colours (backgrounds, type) survive tone mapping exactly ---- */
+const rrt = v => (v * (v + 0.0245786) - 0.000090537) / (v * (0.983729 * v + 0.4329510) + 0.238081);
+function aces(c) {
+  const r = c[0] / .6, g = c[1] / .6, b = c[2] / .6;
+  const x = rrt(.59719 * r + .35458 * g + .04823 * b), y = rrt(.07600 * r + .90834 * g + .01566 * b), z = rrt(.02840 * r + .13383 * g + .83777 * b);
+  return [1.60475 * x - .53108 * y - .07367 * z, -.10208 * x + 1.10813 * y - .00605 * z, -.00327 * x - .07276 * y + 1.07602 * z];
+}
+function invACES(col) {
+  const tg = [col.r, col.g, col.b].map(v => Math.min(v, .97)); const x = tg.slice();
+  for (let i = 0; i < 6000; i++) {
+    const f = aces(x); let e = 0;
+    for (let k = 0; k < 3; k++) { const d = tg[k] - f[k]; e += Math.abs(d); x[k] = Math.max(0, x[k] + d * (.5 + x[k] + 1.5 * x[k] * x[k])); }
+    if (e < 1e-6) break;
+  }
+  return new THREE.Color(x[0], x[1], x[2]);
+}
+const CREAM = new THREE.Color('#F4EFE7'), NAVY = new THREE.Color('#0B1440');
+const BG_LUT = [];
+for (let i = 0; i <= 48; i++) {
+  const a = CREAM.clone().convertLinearToSRGB(), b = NAVY.clone().convertLinearToSRGB();
+  const m = a.lerp(b, i / 48).convertSRGBToLinear();
+  BG_LUT.push(invACES(m));
+}
+const bgAt = (d, out) => { const f = clamp(d) * 48, i = Math.floor(f), j = Math.min(48, i + 1); return out.copy(BG_LUT[i]).lerp(BG_LUT[j], f - i); };
+
+/* ============================== renderer ============================== */
+const canvas = document.getElementById('c');
+const renderer = new THREE.WebGLRenderer({ canvas, antialias: false, powerPreference: 'high-performance' });
+renderer.setPixelRatio(1);
+renderer.setSize(W, H, false);
+renderer.toneMapping = THREE.ACESFilmicToneMapping;
+renderer.toneMappingExposure = 1;
+renderer.shadowMap.enabled = true;
+renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+
+const scene = new THREE.Scene();
+scene.background = BG_LUT[0].clone();
+scene.fog = new THREE.Fog(BG_LUT[0].clone(), 16, 36);
+const pmrem = new THREE.PMREMGenerator(renderer);
+scene.environment = pmrem.fromScene(new RoomEnvironment(), 0.04).texture;
+
+const camera = new THREE.PerspectiveCamera(35, W / H, 0.1, 120);
+
+const rt = new THREE.WebGLRenderTarget(W, H, { type: THREE.HalfFloatType, samples: 4 });
+const composer = new EffectComposer(renderer, rt);
+composer.setPixelRatio(1); composer.setSize(W, H);
+composer.addPass(new RenderPass(scene, camera));
+const bloom = new UnrealBloomPass(new THREE.Vector2(W, H), 0.2, 0.55, 2.0);
+composer.addPass(bloom);
+composer.addPass(new OutputPass());
+const ANISO = renderer.capabilities.getMaxAnisotropy();
+
+/* ============================== lights ============================== */
+const hemi = new THREE.HemisphereLight(0xffffff, 0x445066, 0.9); scene.add(hemi);
+const key = new THREE.DirectionalLight(0xfff6ea, 2.6);
+key.position.set(5, 10, 7); key.castShadow = true;
+key.shadow.mapSize.set(2048, 2048);
+Object.assign(key.shadow.camera, { left: -9, right: 9, top: 9, bottom: -9, near: 1, far: 40 });
+key.shadow.bias = -0.0004; key.shadow.normalBias = 0.025; key.shadow.radius = 6;
+scene.add(key, key.target);
+const rim = new THREE.DirectionalLight(0xB4CDB8, 1.4); rim.position.set(-7, 4, -6); scene.add(rim);
+const neonA = new THREE.PointLight(0x8DAA92, 0, 0, 2); scene.add(neonA);
+const neonB = new THREE.PointLight(0x3a62ff, 0, 0, 2); scene.add(neonB);
+const neonC = new THREE.PointLight(0xB4CDB8, 0, 0, 2); scene.add(neonC);
+
+/* ============================== floors ============================== */
+const FLOOR_Y = -3.0, MIRROR_Y = -2.1;
+let ropeFloor = FLOOR_Y;
+const shadowFloor = new THREE.Mesh(new THREE.PlaneGeometry(60, 60), new THREE.ShadowMaterial({ opacity: .6, color: 0x2a3f8f }));
+shadowFloor.rotation.x = -Math.PI / 2; shadowFloor.position.y = FLOOR_Y; shadowFloor.receiveShadow = true;
+scene.add(shadowFloor);
+
+const mirror = new Reflector(new THREE.PlaneGeometry(60, 60), { textureWidth: 1280, textureHeight: 720, color: 0x8a96a8, clipBias: 0.003 });
+mirror.rotation.x = -Math.PI / 2; mirror.position.y = MIRROR_Y - 0.002;
+scene.add(mirror);
+const fadeCv = document.createElement('canvas'); fadeCv.width = fadeCv.height = 512;
+{
+  const g = fadeCv.getContext('2d'); const gr = g.createRadialGradient(256, 256, 0, 256, 256, 256);
+  gr.addColorStop(0, 'rgb(70,70,70)'); gr.addColorStop(.18, 'rgb(115,115,115)'); gr.addColorStop(.45, 'rgb(215,215,215)'); gr.addColorStop(.7, '#fff');
+  g.fillStyle = gr; g.fillRect(0, 0, 512, 512);
+}
+const fadeMat = new THREE.MeshBasicMaterial({ color: 0x000000, alphaMap: new THREE.CanvasTexture(fadeCv), transparent: true, depthWrite: false, fog: false });
+const fadePlane = new THREE.Mesh(new THREE.PlaneGeometry(60, 60), fadeMat);
+fadePlane.rotation.x = -Math.PI / 2; fadePlane.position.y = MIRROR_Y + 0.004;
+scene.add(fadePlane);
+
+/* ============================== giant wordmark ============================== */
+let wordmark;
+function buildWordmark() {
+  const cv = document.createElement('canvas'); cv.width = 4096; cv.height = 720;
+  const g = cv.getContext('2d');
+  g.fillStyle = '#fff'; g.textBaseline = 'alphabetic'; g.textAlign = 'center';
+  let fs = 600; g.font = `400 ${fs}px ${SERIF}`;
+  try { g.letterSpacing = '-8px'; } catch (e) {}
+  fs = fs * 4010 / g.measureText('ATELIER YACINE').width; g.font = `400 ${fs}px ${SERIF}`;
+  g.fillText('ATELIER YACINE', 2048, 720 * .86);
+  const tex = new THREE.CanvasTexture(cv); tex.colorSpace = THREE.SRGBColorSpace; tex.anisotropy = ANISO;
+  const mat = new THREE.MeshBasicMaterial({ map: tex, color: invACES(new THREE.Color('#B4CDB8')), transparent: true, depthWrite: false, fog: false });
+  const w = 15.6;
+  wordmark = new THREE.Mesh(new THREE.PlaneGeometry(w, w * 720 / 4096), mat);
+  wordmark.renderOrder = -1;
+  scene.add(wordmark);
+}
+
+/* ============================== star (400 cubes) ============================== */
+const STAR = V(2.2, 0.25, 0), PHONE = V(2.6, 0.05, 0.4);
+const N = 400, SPIKES = 22, PER = 9;
+const starGroup = new THREE.Group(); starGroup.position.copy(STAR); starGroup.scale.setScalar(.8); scene.add(starGroup);
+const cubeMat = new THREE.MeshPhysicalMaterial({ color: 0x0B1440, metalness: .55, roughness: .26, clearcoat: 1, clearcoatRoughness: .12 });
+const cubes = new THREE.InstancedMesh(new RoundedBoxGeometry(1, 1, 1, 2, .12), cubeMat, N);
+cubes.castShadow = true; cubes.receiveShadow = true; cubes.frustumCulled = false;
+cubes.instanceMatrix.setUsage(THREE.DynamicDrawUsage);
+scene.add(cubes);
+const core = new THREE.Mesh(new THREE.IcosahedronGeometry(.86, 5), cubeMat);
+core.castShadow = true; starGroup.add(core);
+
+const fib = (n, i) => { const y = 1 - (i + .5) / n * 2, r = Math.sqrt(1 - y * y), th = i * 2.399963229728653; return V(Math.cos(th) * r, y, Math.sin(th) * r); };
+const YUP = V(0, 1, 0);
+const rnd = (() => { let s = 1337; return () => (s = (s * 16807) % 2147483647) / 2147483647; })();
+const CUBE = [];
+for (let k = 0; k < SPIKES; k++) {
+  const dir = fib(SPIKES, k), len = k % 2 ? 1.7 : 2.25;
+  const q = new THREE.Quaternion().setFromUnitVectors(YUP, dir).multiply(new THREE.Quaternion().setFromAxisAngle(YUP, Math.PI / 4));
+  for (let j = 0; j < PER; j++) {
+    const u = j / (PER - 1);
+    CUBE.push({ p: dir.clone().multiplyScalar(.95 + u * (len - .95)), q, s: lerp(.2, .065, u), d: .16 + .26 * u + rnd() * .03, dir });
+  }
+}
+const NS = N - CUBE.length;
+for (let i = 0; i < NS; i++) {
+  const dir = fib(NS, i);
+  const q = new THREE.Quaternion().setFromUnitVectors(YUP, dir).multiply(new THREE.Quaternion().setFromAxisAngle(YUP, rnd() * 6.28));
+  CUBE.push({ p: dir.clone().multiplyScalar(.93), q, s: .2, d: rnd() * .15, dir });
+}
+for (const c of CUBE) {
+  c.base = V(lerp(-6.5, 7.5, rnd()), lerp(-3, 3.4, rnd()), lerp(-3.5, 2.6, rnd()));
+  c.ax = V(rnd() - .5, rnd() - .5, rnd() - .5).normalize();
+  c.sp = .4 + rnd() * 1.2; c.ph = rnd() * 6.28; c.cs = .14 + rnd() * .12;
+  c.ex = c.dir.clone().multiplyScalar(4 + rnd() * 5).add(V(rnd() - .5, rnd() - .5, rnd() - .5).multiplyScalar(3));
+}
+const _m4 = new THREE.Matrix4(), _p = V(), _q = new THREE.Quaternion(), _q2 = new THREE.Quaternion(), _s = V(), _tw = V(), _tq = new THREE.Quaternion();
+let starPresence = 0;
+function updateStar(t, rotY) {
+  const pulse = 1 + .07 * bump(t, 3.55, 4.4) + .05 * bump(t, 16.6, 17.4);
+  starGroup.position.copy(STAR);
+  starGroup.rotation.set(.32 + Math.sin(t * .5) * .14, rotY, Math.sin(t * .37) * .08);
+  starGroup.scale.setScalar(.8 * pulse);
+  starGroup.updateMatrixWorld(true);
+  const gs = starGroup.scale.x, M = starGroup.matrixWorld, gq = starGroup.quaternion;
+
+  starPresence = t < 10.1 ? sm(t, 1.7, 3.8) : t < 15 ? 1 - sm(t, 10.1, 10.9) : t < 20.1 ? sm(t, 15.5, 16.9) : 1 - sm(t, 20.1, 20.9);
+  core.scale.setScalar(Math.max(1e-3, starPresence));
+
+  for (let i = 0; i < N; i++) {
+    const c = CUBE[i];
+    _tw.copy(c.p).applyMatrix4(M);
+    _tq.copy(gq).multiply(c.q);
+    let sc;
+    if (t < 10.1) {
+      const a = eio(clamp((ramp(t, .9, 3.9) - c.d) / .55));
+      const f = t * c.sp + c.ph;
+      _p.set(c.base.x + Math.sin(f) * .35, c.base.y + Math.cos(f * .8) * .3 + Math.sin(t * .6 + c.ph) * .2, c.base.z + Math.sin(f * .6) * .3);
+      _p.lerp(_tw, a);
+      // swirl in around the star
+      const ang = (1 - a) * (1 - a) * 2.4, dx = _p.x - STAR.x, dz = _p.z - STAR.z, ca = Math.cos(ang), sa = Math.sin(ang);
+      _p.x = STAR.x + dx * ca - dz * sa; _p.z = STAR.z + dx * sa + dz * ca;
+      _q2.setFromAxisAngle(c.ax, f * 1.3);
+      _q.copy(_q2).slerp(_tq, a);
+      sc = lerp(c.cs, c.s * gs, a);
+    } else {
+      let e;
+      if (t < 15) e = eio(clamp((ramp(t, 10.1, 11.3) - c.d * .5) / .7));
+      else if (t < 20.1) e = 1 - eout(clamp((ramp(t, 15.1, 17.0) - c.d) / .55));
+      else e = eio(clamp((ramp(t, 20.1, 21.2) - c.d * .5) / .7));
+      _p.copy(c.ex).applyQuaternion(gq).multiplyScalar(e).add(_tw);
+      _q2.setFromAxisAngle(c.ax, e * 7);
+      _q.copy(_tq).multiply(_q2);
+      sc = c.s * gs * (1 - e) + .0001;
+    }
+    _m4.compose(_p, _q, _s.set(sc, sc, sc));
+    cubes.setMatrixAt(i, _m4);
+  }
+  cubes.instanceMatrix.needsUpdate = true;
+  cubes.visible = !(t > 11.4 && t < 15.05) && !(t > 21.4);
+}
+
+/* ============================== chains ============================== */
+const linkGeo = new THREE.TorusGeometry(.1, .029, 10, 30); linkGeo.scale(1, 1.6, 1);
+const chrome = new THREE.MeshStandardMaterial({ color: 0xe4e8ee, metalness: 1, roughness: .12 });
+const _X = V(), _Y = V(), _Z = V(), _R = V(), _mid = V(), _d = V();
+function linkMatrix(out, pos, dir, odd, s) {
+  _Y.copy(dir).normalize();
+  _R.set(0, 0, 1); if (Math.abs(_Y.z) > .92) _R.set(1, 0, 0);
+  _X.crossVectors(_R, _Y).normalize();
+  if (odd) _X.crossVectors(_Y, _X).normalize();
+  _Z.crossVectors(_X, _Y);
+  out.makeBasis(_X.multiplyScalar(s), _Y.multiplyScalar(s), _Z.multiplyScalar(s));
+  out.setPosition(pos);
+}
+
+class Rope {
+  constructor(n, seg, iters = 24) {
+    this.n = n; this.seg = seg; this.iters = iters;
+    this.P = new Float32Array(n * 3); this.O = new Float32Array(n * 3);
+    this.mesh = new THREE.InstancedMesh(linkGeo, chrome, n - 1);
+    this.mesh.castShadow = true; this.mesh.frustumCulled = false;
+    this.mesh.instanceMatrix.setUsage(THREE.DynamicDrawUsage);
+    scene.add(this.mesh);
+    this.pinA = V(); this.hasA = true; this.pinB = V(); this.hasB = false;
+    this.attachStart = null; this.wind = V(); this.coll = null; this.damp = .993;
+  }
+  reset(a, b) {
+    const { P, O, n, seg } = this;
+    for (let i = 0; i < n; i++) {
+      const u = i / (n - 1);
+      const x = b ? lerp(a.x, b.x, u) : a.x, y = b ? lerp(a.y, b.y, u) : a.y - seg * i, z = b ? lerp(a.z, b.z, u) : a.z;
+      P[i * 3] = O[i * 3] = x; P[i * 3 + 1] = O[i * 3 + 1] = y; P[i * 3 + 2] = O[i * 3 + 2] = z;
+    }
+    this.attachStart = null;
+  }
+  attach(target, k) {
+    if (k <= 0) { this.hasB = false; this.attachStart = null; return; }
+    const l = (this.n - 1) * 3;
+    if (!this.attachStart) this.attachStart = V(this.P[l], this.P[l + 1], this.P[l + 2]);
+    this.pinB.copy(this.attachStart).lerp(target, eio(k)); this.hasB = true;
+  }
+  pins() {
+    const P = this.P, O = this.O, l = (this.n - 1) * 3;
+    if (this.hasA) { P[0] = O[0] = this.pinA.x; P[1] = O[1] = this.pinA.y; P[2] = O[2] = this.pinA.z; }
+    if (this.hasB) { P[l] = this.pinB.x; P[l + 1] = this.pinB.y; P[l + 2] = this.pinB.z; O[l] = P[l]; O[l + 1] = P[l + 1]; O[l + 2] = P[l + 2]; }
+  }
+  step(dt) {
+    const { P, O, n, seg } = this, d = this.damp, dt2 = dt * dt;
+    const ax = this.wind.x * dt2, ay = (-9.8 + this.wind.y) * dt2, az = this.wind.z * dt2;
+    for (let i = 0; i < n; i++) {
+      const k = i * 3;
+      const vx = (P[k] - O[k]) * d, vy = (P[k + 1] - O[k + 1]) * d, vz = (P[k + 2] - O[k + 2]) * d;
+      O[k] = P[k]; O[k + 1] = P[k + 1]; O[k + 2] = P[k + 2];
+      P[k] += vx + ax; P[k + 1] += vy + ay; P[k + 2] += vz + az;
+    }
+    const c = this.coll;
+    if (c && c.r > .05) { // drag along the spinning surface (friction)
+      for (let i = 0; i < n; i++) {
+        const k = i * 3, rx = P[k] - c.c.x, ry = P[k + 1] - c.c.y, rz = P[k + 2] - c.c.z;
+        if (rx * rx + ry * ry + rz * rz < (c.r + .06) * (c.r + .06)) { P[k] += c.w * rz * dt * .5; P[k + 2] -= c.w * rx * dt * .5; }
+      }
+    }
+    const la = this.hasA ? 0 : 1, lb = this.hasB ? 0 : 1;
+    for (let it = 0; it < this.iters; it++) {
+      this.pins();
+      for (let i = 0; i < n - 1; i++) {
+        const a = i * 3, b = a + 3;
+        const dx = P[b] - P[a], dy = P[b + 1] - P[a + 1], dz = P[b + 2] - P[a + 2];
+        const len = Math.sqrt(dx * dx + dy * dy + dz * dz) || 1e-6;
+        const wa = i === 0 ? la : 1, wb = i === n - 2 ? lb : 1, s = wa + wb;
+        if (!s) continue;
+        const f = (len - seg) / len / s;
+        P[a] += dx * f * wa; P[a + 1] += dy * f * wa; P[a + 2] += dz * f * wa;
+        P[b] -= dx * f * wb; P[b + 1] -= dy * f * wb; P[b + 2] -= dz * f * wb;
+      }
+      if (c && c.r > .05) {
+        for (let i = 0; i < n; i++) {
+          const k = i * 3, rx = P[k] - c.c.x, ry = P[k + 1] - c.c.y, rz = P[k + 2] - c.c.z, d2 = rx * rx + ry * ry + rz * rz;
+          if (d2 < c.r * c.r) { const dd = Math.sqrt(d2) || 1e-4, m = c.r / dd; P[k] = c.c.x + rx * m; P[k + 1] = c.c.y + ry * m; P[k + 2] = c.c.z + rz * m; }
+        }
+      }
+    }
+    const fy = ropeFloor + .035;
+    for (let i = 1; i < n; i++) if (P[i * 3 + 1] < fy) { P[i * 3 + 1] = fy; O[i * 3] = lerp(O[i * 3], P[i * 3], .3); O[i * 3 + 2] = lerp(O[i * 3 + 2], P[i * 3 + 2], .3); }
+    this.pins();
+  }
+  draw() {
+    const P = this.P;
+    for (let i = 0; i < this.n - 1; i++) {
+      const a = i * 3, b = a + 3;
+      _mid.set((P[a] + P[b]) / 2, (P[a + 1] + P[b + 1]) / 2, (P[a + 2] + P[b + 2]) / 2);
+      _d.set(P[b] - P[a], P[b + 1] - P[a + 1], P[b + 2] - P[a + 2]);
+      if (_d.lengthSq() < 1e-8) _d.set(0, -1, 0);
+      linkMatrix(_m4, _mid, _d, i & 1, 1);
+      this.mesh.setMatrixAt(i, _m4);
+    }
+    this.mesh.instanceMatrix.needsUpdate = true;
+  }
+}
+
+const hang = [new Rope(24, .22), new Rope(24, .22), new Rope(20, .22)];
+const hz = new Rope(82, .22, 34);
+const ropes = [...hang, hz];
+const collider = { c: V(), r: 0, w: 0 };
+hang.forEach(r => r.coll = collider);
+const ATT = [V(-.62, .5, .62).normalize().multiplyScalar(1.1), V(.72, .38, -.55).normalize().multiplyScalar(1.1)];
+const HOFF = [V(-.95, 0, .55), V(1.05, 0, -.45), V(1.75, 0, .35)];
+
+/* orbiting chain rings (kinematic) */
+class Ring {
+  constructor(M, R, tx, tz, speed, ph) {
+    this.M = M; this.R = R; this.speed = speed; this.ph = ph;
+    this.base = new THREE.Quaternion().setFromEuler(new THREE.Euler(tx, 0, tz));
+    this.mesh = new THREE.InstancedMesh(linkGeo, chrome, M);
+    this.mesh.castShadow = true; this.mesh.frustumCulled = false;
+    this.mesh.instanceMatrix.setUsage(THREE.DynamicDrawUsage);
+    scene.add(this.mesh);
+    this.q = new THREE.Quaternion(); this.qw = new THREE.Quaternion(); this.qp = new THREE.Quaternion(); this.e = new THREE.Euler();
+  }
+  update(t, center, reveal) {
+    this.mesh.visible = reveal > .001;
+    if (!this.mesh.visible) return;
+    this.qp.setFromAxisAngle(YUP, t * .22 + this.ph);
+    this.qw.setFromEuler(this.e.set(Math.sin(t * 1.15 + this.ph) * .13, 0, Math.cos(t * .9 + this.ph) * .1));
+    this.q.copy(this.qp).multiply(this.base).multiply(this.qw);
+    const { M, R } = this;
+    for (let i = 0; i < M; i++) {
+      const th = i / M * Math.PI * 2 + t * this.speed;
+      const g = clamp((reveal * (M + 8) - i) / 8), s = eout(g);
+      _p.set(Math.cos(th) * R, 0, Math.sin(th) * R).applyQuaternion(this.q).add(center);
+      _d.set(-Math.sin(th), 0, Math.cos(th)).applyQuaternion(this.q);
+      linkMatrix(_m4, _p, _d, i & 1, Math.max(s, 1e-4));
+      this.mesh.setMatrixAt(i, _m4);
+    }
+    this.mesh.instanceMatrix.needsUpdate = true;
+  }
+}
+const rings = [new Ring(56, 2.0, 1.15, .38, .32, 0), new Ring(56, 2.0, -.95, -.62, -.26, 2.1)];
+
+/* neon tubes */
+const neonMatA = new THREE.MeshBasicMaterial({ color: 0x000000, fog: false });
+const neonMatB = new THREE.MeshBasicMaterial({ color: 0x000000, fog: false });
+const tubeA = new THREE.Mesh(new THREE.TorusGeometry(2.75, .022, 12, 240), neonMatA);
+const tubeB = new THREE.Mesh(new THREE.TorusGeometry(3.05, .016, 12, 240), neonMatB);
+scene.add(tubeA, tubeB);
+const SAGE_L = new THREE.Color('#8DAA92'), BLUE_L = new THREE.Color('#3a62ff');
+
+/* ============================== canvas mockups ============================== */
+function rr(g, x, y, w, h, r) { g.beginPath(); g.roundRect(x, y, w, h, r); }
+function browserBar(g, w, bar, dotA, url, urlBg, urlCol) {
+  g.fillStyle = bar; g.fillRect(0, 0, w, 64);
+  ['#ff5f57', '#febc2e', '#28c840'].forEach((c, i) => { g.fillStyle = dotA ? c : 'rgba(255,255,255,.2)'; g.beginPath(); g.arc(40 + i * 28, 32, 8, 0, 7); g.fill(); });
+  g.fillStyle = urlBg; rr(g, w / 2 - 230, 16, 460, 32, 16); g.fill();
+  g.fillStyle = urlCol; g.font = `400 17px ${SANS}`; g.textAlign = 'center'; g.fillText('🔒 ' + url, w / 2, 38); g.textAlign = 'left';
+}
+function lines(g, x, y, ws, col, h = 12, gap = 26) { g.fillStyle = col; ws.forEach((w, i) => { rr(g, x, y + i * gap, w, h, h / 2); g.fill(); }); }
+function pill(g, x, y, w, h, bg, col, txt, size = 20, stroke) {
+  rr(g, x, y, w, h, h / 2);
+  if (stroke) { g.strokeStyle = stroke; g.lineWidth = 2; g.stroke(); } else { g.fillStyle = bg; g.fill(); }
+  g.fillStyle = col; g.font = `500 ${size}px ${SANS}`; g.textAlign = 'center'; g.fillText(txt, x + w / 2, y + h / 2 + size * .36); g.textAlign = 'left';
+}
+function mkTex(cv) { const t = new THREE.CanvasTexture(cv); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = ANISO; return t; }
+
+function drawKarim() {
+  const cv = document.createElement('canvas'); cv.width = 1600; cv.height = 1000; const g = cv.getContext('2d');
+  g.fillStyle = '#0f1013'; g.fillRect(0, 0, 1600, 1000);
+  browserBar(g, 1600, '#1b1c20', true, 'salonkarim.fr', '#2a2b30', '#b9b9bd');
+  const GOLD = '#C9A35C';
+  g.fillStyle = '#fff'; g.font = `400 44px ${SERIF}`; g.fillText('Salon Karim', 90, 140);
+  g.fillStyle = GOLD; g.beginPath(); g.arc(318, 128, 5, 0, 7); g.fill();
+  g.fillStyle = '#a8a8ad'; g.font = `400 20px ${SANS}`; ['Coupes', 'Barbe', 'Tarifs', 'Contact'].forEach((s, i) => g.fillText(s, 640 + i * 130, 138));
+  pill(g, 1290, 104, 220, 56, GOLD, '#111', 'Réserver');
+  g.fillStyle = GOLD; g.font = `500 18px ${SANS}`; try { g.letterSpacing = '5px'; } catch (e) {}
+  g.fillText('BARBIER — DUNKERQUE', 90, 280); try { g.letterSpacing = '0px'; } catch (e) {}
+  g.fillStyle = '#fff'; g.font = `400 118px ${SERIF}`; g.fillText("L'art de la", 84, 400);
+  g.fillText('coupe', 84, 510); g.fillStyle = GOLD; g.font = `italic 400 118px ${SERIF}`; g.fillText('parfaite.', 380, 510);
+  lines(g, 90, 560, [520, 470, 360], '#34353b');
+  pill(g, 90, 680, 260, 72, GOLD, '#111', 'Prendre RDV', 22);
+  pill(g, 370, 680, 220, 72, '', '#fff', 'Nos tarifs', 22, '#4a4b52');
+  // photo block
+  const gr = g.createLinearGradient(880, 180, 1510, 840); gr.addColorStop(0, '#2b2620'); gr.addColorStop(1, '#0b0b0d');
+  g.fillStyle = gr; rr(g, 880, 190, 630, 640, 26); g.fill();
+  g.save(); rr(g, 1135, 250, 120, 520, 60); g.clip();
+  g.fillStyle = '#f3f0ea'; g.fillRect(1135, 250, 120, 520);
+  for (let i = -10; i < 30; i++) { g.fillStyle = i % 2 ? '#b8322c' : '#1d3f8f'; g.beginPath(); g.moveTo(1135, 250 + i * 44); g.lineTo(1255, 210 + i * 44); g.lineTo(1255, 232 + i * 44); g.lineTo(1135, 272 + i * 44); g.fill(); }
+  const sh = g.createLinearGradient(1135, 0, 1255, 0); sh.addColorStop(0, 'rgba(0,0,0,.35)'); sh.addColorStop(.4, 'rgba(255,255,255,.25)'); sh.addColorStop(1, 'rgba(0,0,0,.45)');
+  g.fillStyle = sh; g.fillRect(1135, 250, 120, 520); g.restore();
+  g.strokeStyle = GOLD; g.lineWidth = 3; g.beginPath(); g.arc(1195, 510, 230, 0, 7); g.stroke();
+  g.fillStyle = 'rgba(201,163,92,.12)'; rr(g, 910, 740, 230, 64, 32); g.fill();
+  g.fillStyle = GOLD; g.font = `500 18px ${SANS}`; g.fillText('★ 4,9 · Avis Google', 936, 779);
+  // services
+  ['Coupe homme', 'Taille de barbe', 'Coupe + barbe'].forEach((s, i) => {
+    const x = 90 + i * 270; g.strokeStyle = '#2a2b30'; g.lineWidth = 2; rr(g, x, 850, 250, 100, 18); g.stroke();
+    g.fillStyle = '#e8e8ea'; g.font = `400 30px ${SERIF}`; g.fillText(s, x + 22, 894); g.fillStyle = '#77787e'; g.font = `400 16px ${SANS}`; g.fillText('Sur rendez-vous', x + 22, 925);
+  });
+  return mkTex(cv);
+}
+function drawBoulangerie() {
+  const cv = document.createElement('canvas'); cv.width = 1600; cv.height = 1000; const g = cv.getContext('2d');
+  const BR = '#4A2C1A', AC = '#C27E38';
+  g.fillStyle = '#F6EBDC'; g.fillRect(0, 0, 1600, 1000);
+  browserBar(g, 1600, '#eadfcd', true, 'boulangerie-dunkerque.fr', '#fbf4ea', '#8b7b6a');
+  g.fillStyle = BR; g.font = `italic 400 48px ${SERIF}`; g.fillText('Boulangerie', 90, 142);
+  g.font = `400 20px ${SANS}`; g.fillStyle = '#7a604c'; ['Le pain', 'Viennoiseries', 'Pâtisseries', 'Horaires'].forEach((s, i) => g.fillText(s, 600 + i * 150, 138));
+  pill(g, 1290, 104, 220, 56, BR, '#F6EBDC', 'Commander');
+  g.fillStyle = AC; g.font = `500 18px ${SANS}`; try { g.letterSpacing = '5px'; } catch (e) {}
+  g.fillText('FAIT MAIN · CHAQUE MATIN', 90, 280); try { g.letterSpacing = '0px'; } catch (e) {}
+  g.fillStyle = BR; g.font = `400 138px ${SERIF}`; g.fillText('Le pain', 82, 410);
+  g.fillStyle = AC; g.font = `italic 400 138px ${SERIF}`; g.fillText('du matin.', 82, 535);
+  lines(g, 90, 585, [500, 440, 300], '#e3d2bb');
+  pill(g, 90, 700, 270, 72, BR, '#F6EBDC', 'Voir la carte', 22);
+  pill(g, 380, 700, 250, 72, '', BR, 'Click & collect', 22, '#cdb79b');
+  // hero circle + loaf
+  g.fillStyle = '#EDD8B8'; g.beginPath(); g.arc(1190, 470, 330, 0, 7); g.fill();
+  g.save(); g.translate(1190, 490); g.rotate(-.18);
+  const lg = g.createRadialGradient(-60, -60, 30, 0, 0, 280); lg.addColorStop(0, '#E7AF68'); lg.addColorStop(.6, '#B46E2E'); lg.addColorStop(1, '#6E3B16');
+  g.fillStyle = 'rgba(70,40,20,.25)'; g.beginPath(); g.ellipse(10, 150, 250, 40, 0, 0, 7); g.fill();
+  g.fillStyle = lg; g.beginPath(); g.ellipse(0, 0, 270, 160, 0, 0, 7); g.fill();
+  g.strokeStyle = 'rgba(255,230,190,.75)'; g.lineWidth = 10; g.lineCap = 'round';
+  for (let i = -2; i <= 2; i++) { g.beginPath(); g.moveTo(i * 85 - 40, -90); g.quadraticCurveTo(i * 85 + 10, 0, i * 85 - 30, 90); g.stroke(); }
+  g.restore();
+  g.fillStyle = '#fff'; rr(g, 1300, 720, 230, 70, 35); g.fill();
+  g.fillStyle = BR; g.font = `500 19px ${SANS}`; g.fillText('🥖  Pain au levain', 1328, 762);
+  ['Croissant', 'Pain de campagne', 'Tarte du jour'].forEach((s, i) => {
+    const x = 90 + i * 290; g.fillStyle = '#fff'; rr(g, x, 850, 270, 100, 20); g.fill();
+    g.fillStyle = ['#E1B171', '#B9824A', '#D9785B'][i]; g.beginPath(); g.arc(x + 50, 900, 28, 0, 7); g.fill();
+    g.fillStyle = BR; g.font = `400 28px ${SERIF}`; g.fillText(s, x + 92, 896); g.fillStyle = '#9b8573'; g.font = `400 15px ${SANS}`; g.fillText('Sorti du four à 7h', x + 92, 924);
+  });
+  return mkTex(cv);
+}
+function drawStarIcon(g, cx, cy, r, col) {
+  g.strokeStyle = col; g.lineCap = 'round';
+  for (let i = 0; i < 28; i++) {
+    const a = i / 28 * Math.PI * 2, l = i % 2 ? r * 1.55 : r * 2.05;
+    g.lineWidth = 14; g.beginPath(); g.moveTo(cx + Math.cos(a) * r * .9, cy + Math.sin(a) * r * .9); g.lineTo(cx + Math.cos(a) * l, cy + Math.sin(a) * l); g.stroke();
+  }
+  const gr = g.createRadialGradient(cx - r * .4, cy - r * .4, r * .1, cx, cy, r);
+  gr.addColorStop(0, '#2a3a8a'); gr.addColorStop(1, '#050a26');
+  g.fillStyle = gr; g.beginPath(); g.arc(cx, cy, r, 0, 7); g.fill();
+}
+function drawAtelier() {
+  const cv = document.createElement('canvas'); cv.width = 1600; cv.height = 1000; const g = cv.getContext('2d');
+  g.fillStyle = '#F4EFE7'; g.fillRect(0, 0, 1600, 1000);
+  browserBar(g, 1600, '#e9e3d8', true, 'atelieryacine.fr', '#fbf8f3', '#7b7f93');
+  g.fillStyle = '#0B1440'; g.font = `400 52px ${SERIF}`; g.fillText('A', 90, 146); g.fillStyle = '#8DAA92'; g.fillText('·', 122, 146); g.fillStyle = '#0B1440'; g.fillText('y', 138, 146);
+  g.font = `500 19px ${SANS}`; g.fillText('Atelier Yacine', 190, 136);
+  g.font = `400 20px ${SANS}`; g.fillStyle = '#3b4266'; ['Projets', 'Studio', 'Services', 'Contact'].forEach((s, i) => g.fillText(s, 640 + i * 130, 138));
+  pill(g, 1290, 104, 220, 56, '#0B1440', '#F4EFE7', 'Démarrer ↗');
+  g.fillStyle = '#6f8f76'; g.font = `500 18px ${SANS}`; try { g.letterSpacing = '5px'; } catch (e) {}
+  g.fillText('STUDIO WEB — DUNKERQUE', 90, 270); try { g.letterSpacing = '0px'; } catch (e) {}
+  g.fillStyle = '#0B1440'; g.font = `400 104px ${SERIF}`; g.fillText('On crée des sites', 82, 385);
+  g.fillText("qu'on a", 82, 485); g.fillStyle = '#8DAA92'; g.font = `italic 400 104px ${SERIF}`; g.fillText('envie', 395, 485);
+  g.fillStyle = '#0B1440'; g.font = `400 104px ${SERIF}`; g.fillText('de toucher.', 82, 585);
+  pill(g, 90, 660, 300, 76, '#0B1440', '#F4EFE7', 'Voir nos projets  →', 22);
+  drawStarIcon(g, 1200, 470, 130, '#0B1440');
+  g.strokeStyle = '#8DAA92'; g.lineWidth = 6; g.setLineDash([22, 12]);
+  g.beginPath(); g.ellipse(1200, 470, 330, 110, -.35, 0, 7); g.stroke(); g.setLineDash([]);
+  g.fillStyle = '#B4CDB8'; g.font = `400 220px ${SERIF}`; g.globalAlpha = .55; g.fillText('ATELIER YACINE', -10, 975); g.globalAlpha = 1;
+  return mkTex(cv);
+}
+function drawPhone() {
+  const w = 720, h = 1544, cv = document.createElement('canvas'); cv.width = w; cv.height = h; const g = cv.getContext('2d');
+  const gr = g.createLinearGradient(0, 0, 0, h); gr.addColorStop(0, '#13205f'); gr.addColorStop(.5, '#0B1440'); gr.addColorStop(1, '#060b28');
+  g.fillStyle = gr; g.fillRect(0, 0, w, h);
+  const gl = g.createRadialGradient(w / 2, 640, 10, w / 2, 640, 460); gl.addColorStop(0, 'rgba(141,170,146,.38)'); gl.addColorStop(1, 'rgba(141,170,146,0)');
+  g.fillStyle = gl; g.fillRect(0, 0, w, h);
+  g.fillStyle = '#F4EFE7'; g.font = `600 30px ${SANS}`; g.fillText('9:41', 70, 72);
+  g.fillRect(560, 52, 34, 20); g.fillRect(604, 50, 46, 24);
+  g.fillStyle = '#000'; rr(g, 255, 30, 210, 60, 30); g.fill();
+  g.fillStyle = '#B4CDB8'; g.font = `500 24px ${SANS}`; g.textAlign = 'center'; try { g.letterSpacing = '8px'; } catch (e) {}
+  g.fillText('ATELIER YACINE', w / 2 + 4, 250); try { g.letterSpacing = '0px'; } catch (e) {}
+  g.strokeStyle = 'rgba(180,205,184,.55)'; g.lineWidth = 2; g.beginPath(); g.arc(w / 2, 640, 250, 0, 7); g.stroke();
+  g.setLineDash([4, 14]); g.beginPath(); g.arc(w / 2, 640, 292, 0, 7); g.stroke(); g.setLineDash([]);
+  g.font = `400 330px ${SERIF}`; g.textAlign = 'left';
+  const wA = g.measureText('A').width, wD = g.measureText('·').width, wY = g.measureText('y').width, tot = wA + wD + wY - 30;
+  let x = w / 2 - tot / 2; const by = 735;
+  g.fillStyle = '#F4EFE7'; g.fillText('A', x, by); x += wA - 15;
+  g.fillStyle = '#8DAA92'; g.fillText('·', x, by); x += wD - 15;
+  g.fillStyle = '#F4EFE7'; g.fillText('y', x, by);
+  g.textAlign = 'center'; g.fillStyle = '#F4EFE7'; g.font = `400 58px ${SERIF}`;
+  g.fillText('On crée des sites', w / 2, 1035);
+  g.font = `italic 400 58px ${SERIF}`; g.fillStyle = '#B4CDB8'; g.fillText("qu'on a envie de toucher.", w / 2, 1100);
+  g.fillStyle = '#8DAA92'; rr(g, 105, 1260, 510, 112, 56); g.fill();
+  g.fillStyle = '#0B1440'; g.font = `500 40px ${SANS}`; g.fillText('atelieryacine.fr', w / 2, 1330);
+  g.fillStyle = 'rgba(244,239,231,.55)'; g.font = `400 24px ${SANS}`; g.fillText('Création de sites web · Dunkerque', w / 2, 1430);
+  g.fillStyle = 'rgba(244,239,231,.7)'; rr(g, 255, 1500, 210, 9, 5); g.fill();
+  return mkTex(cv);
+}
+
+/* rounded rect geometry with 0..1 uv */
+function rrShape(w, h, r) {
+  const s = new THREE.Shape(), x = -w / 2, y = -h / 2;
+  s.moveTo(x + r, y); s.lineTo(x + w - r, y); s.quadraticCurveTo(x + w, y, x + w, y + r);
+  s.lineTo(x + w, y + h - r); s.quadraticCurveTo(x + w, y + h, x + w - r, y + h);
+  s.lineTo(x + r, y + h); s.quadraticCurveTo(x, y + h, x, y + h - r);
+  s.lineTo(x, y + r); s.quadraticCurveTo(x, y, x + r, y); return s;
+}
+function rrGeo(w, h, r) {
+  const geo = new THREE.ShapeGeometry(rrShape(w, h, r), 10), p = geo.attributes.position, uv = geo.attributes.uv;
+  for (let i = 0; i < p.count; i++) uv.setXY(i, (p.getX(i) + w / 2) / w, (p.getY(i) + h / 2) / h);
+  return geo;
+}
+
+/* ============================== cards & phone ============================== */
+const cards = [];
+const CARD_X = [-3.45, 0, 3.45], CARD_Z = [.15, .75, .15], CARD_BASE = [.28, 0, -.28];
+const frameMat = new THREE.MeshPhysicalMaterial({ color: 0xcfd5de, metalness: 1, roughness: .2, clearcoat: 1 });
+function buildCards() {
+  const texs = [drawKarim(), drawBoulangerie(), drawAtelier()];
+  texs.forEach((tex, i) => {
+    const grp = new THREE.Group();
+    const body = new THREE.Mesh(new RoundedBoxGeometry(2.76, 1.78, .06, 4, .05), frameMat);
+    body.castShadow = true;
+    const scr = new THREE.Mesh(rrGeo(2.64, 1.65, .045), new THREE.MeshStandardMaterial({ map: tex, emissiveMap: tex, emissive: 0xffffff, emissiveIntensity: .64, roughness: .6, metalness: 0, envMapIntensity: .35 }));
+    scr.position.z = .032;
+    grp.add(body, scr); grp.visible = false;
+    scene.add(grp); cards.push(grp);
+  });
+}
+let phone, phoneTop = V(0, 1.6, 0);
+function buildPhone() {
+  phone = new THREE.Group();
+  const body = new THREE.Mesh(new RoundedBoxGeometry(1.52, 3.1, .17, 8, .21), new THREE.MeshPhysicalMaterial({ color: 0x1a2560, metalness: .9, roughness: .24, clearcoat: .7, clearcoatRoughness: .1 }));
+  body.castShadow = true;
+  const glass = new THREE.Mesh(rrGeo(1.47, 3.05, .19), new THREE.MeshPhysicalMaterial({ color: 0x020308, roughness: .05, metalness: 0, clearcoat: 1 }));
+  glass.position.z = .0865;
+  const tex = drawPhone();
+  const scr = new THREE.Mesh(rrGeo(1.38, 2.96, .15), new THREE.MeshStandardMaterial({ map: tex, emissiveMap: tex, emissive: 0xffffff, emissiveIntensity: 1.0, roughness: .14, metalness: 0 }));
+  scr.position.z = .088;
+  const bump = new THREE.Mesh(new RoundedBoxGeometry(.66, .66, .06, 4, .14), body.material);
+  bump.position.set(-.34, 1.08, -.1);
+  const lensMat = new THREE.MeshPhysicalMaterial({ color: 0x05060a, metalness: .3, roughness: .05, clearcoat: 1 });
+  [[-.47, 1.22], [-.47, .94], [-.2, 1.08]].forEach(([x, y]) => {
+    const l = new THREE.Mesh(new THREE.CylinderGeometry(.11, .11, .05, 32), lensMat); l.rotation.x = Math.PI / 2; l.position.set(x, y, -.14); phone.add(l);
+  });
+  const btnM = body.material;
+  [[.78, .7, .32], [-.78, .9, .2], [-.78, .45, .32]].forEach(([x, y, h]) => { const b = new THREE.Mesh(new RoundedBoxGeometry(.04, h, .07, 2, .015), btnM); b.position.set(x, y, 0); phone.add(b); });
+  const ring = new THREE.Mesh(new THREE.TorusGeometry(.07, .022, 10, 24), chrome); ring.position.set(0, 1.6, 0); ring.rotation.y = Math.PI / 2;
+  phone.add(body, glass, scr, bump, ring);
+  phone.visible = false;
+  scene.add(phone);
+}
+
+/* ============================== UI hooks ============================== */
+const ui = document.getElementById('ui');
+const secs = [...document.querySelectorAll('.sc')].map(el => ({ el, a: +el.dataset.a, b: +el.dataset.b, st: '' }));
+function updSecs(t) {
+  for (const s of secs) {
+    const st = t < s.a ? 'pre' : t < s.b ? 'on' : 'off';
+    if (st === s.st) continue;
+    if (st === 'pre') {
+      s.el.classList.add('noanim'); s.el.classList.remove('on', 'off'); void s.el.offsetWidth;
+      requestAnimationFrame(() => requestAnimationFrame(() => s.el.classList.remove('noanim')));
+    } else { s.el.classList.toggle('on', st === 'on'); s.el.classList.toggle('off', st === 'off'); }
+    s.st = st;
+  }
+}
+const menuLis = [...document.querySelectorAll('#menu li')];
+const bars = [...document.querySelectorAll('#bars s')];
+const cnum = document.getElementById('cnum'), clab = document.getElementById('clab');
+const LABELS = ['Intro', 'Matière', 'Projets', 'Services', 'Contact'];
+const caps = [0, 1, 2].map(i => document.getElementById('cap' + i));
+const flash = document.getElementById('flash'), vig = document.getElementById('vig'), grain = document.getElementById('grain');
+let lastScene = -1, lastAct = -2, isDark = null;
+{
+  const g = document.createElement('canvas'); g.width = g.height = 220; const c = g.getContext('2d'), id = c.createImageData(220, 220);
+  for (let i = 0; i < id.data.length; i += 4) { const v = Math.random() * 255; id.data[i] = id.data[i + 1] = id.data[i + 2] = v; id.data[i + 3] = 255; }
+  c.putImageData(id, 0, 0); grain.style.backgroundImage = `url(${g.toDataURL()})`;
+}
+const _proj = V();
+function updUI(t, frameNo) {
+  updSecs(t);
+  const sc = Math.min(4, Math.floor(t / 5));
+  if (sc !== lastScene) {
+    lastScene = sc;
+    cnum.style.transform = 'translateY(100%)';
+    setTimeout(() => { cnum.textContent = String(sc + 1).padStart(2, '0'); clab.textContent = LABELS[sc]; cnum.style.transition = 'none'; cnum.style.transform = 'translateY(-100%)'; void cnum.offsetWidth; cnum.style.transition = ''; cnum.style.transform = 'none'; }, 260);
+  }
+  bars.forEach((b, i) => b.style.transform = `scaleX(${clamp((t - i * 5) / 5)})`);
+  const dark = t >= 10.45;
+  if (dark !== isDark) { isDark = dark; ui.classList.toggle('dark', dark); vig.classList.toggle('on', dark); }
+  const act = t >= 16.1 && t < 20 ? Math.min(3, Math.floor((t - 16.1) / .95)) : -1;
+  if (act !== lastAct) { lastAct = act; menuLis.forEach((li, i) => li.classList.toggle('act', i === act)); }
+  if (t > 10.5 && t < 15.5) cards.forEach((c, i) => {
+    _proj.set(c.position.x, c.position.y - 1.08, c.position.z).project(camera);
+    caps[i].style.transform = `translate(${(_proj.x + 1) * 960}px,${(1 - _proj.y) * 540}px)`;
+  });
+  flash.style.opacity = Math.max(1 - ramp(t, 0.02, .75), ramp(t, 24.35, 24.97)).toFixed(3);
+  if (frameNo % 3 === 0) grain.style.transform = `translate(${(Math.random() * 20 - 10) | 0}%,${(Math.random() * 20 - 10) | 0}%)`;
+}
+
+/* ============================== camera path ============================== */
+const KEYS = [
+  [0, [0.7, 0.75, 11.4], [1.25, 0.05, 0]],
+  [4.6, [1.05, 0.95, 10.2], [1.5, 0.12, 0]],
+  [8.6, [2.9, 1.55, 8.3], [2.05, 0.2, 0]],
+  [10.7, [1.1, 0.75, 10.4], [0.6, -0.05, 0]],
+  [12.9, [0.05, 0.35, 10.4], [0.0, -0.15, 0]],
+  [14.7, [-0.55, 0.05, 9.8], [0.15, -0.2, 0]],
+  [16.6, [0.95, -1.0, 9.3], [1.45, -0.15, 0]],
+  [19.3, [1.85, -0.8, 8.4], [1.95, -0.1, 0]],
+  [21.4, [1.25, 0.35, 8.9], [1.65, 0.15, 0]],
+  [24.3, [1.65, 0.5, 7.9], [1.95, 0.2, 0]],
+  [25, [0.7, 0.75, 11.4], [1.25, 0.05, 0]],
+];
+function cr(a, b, c, d, u) { const u2 = u * u, u3 = u2 * u; return .5 * (2 * b + (-a + c) * u + (2 * a - 5 * b + 4 * c - d) * u2 + (-a + 3 * b - 3 * c + d) * u3); }
+const camPos = V(), camTgt = V();
+function camAt(t) {
+  let i = 0; while (i < KEYS.length - 2 && t >= KEYS[i + 1][0]) i++;
+  const k0 = KEYS[Math.max(0, i - 1)], k1 = KEYS[i], k2 = KEYS[i + 1], k3 = KEYS[Math.min(KEYS.length - 1, i + 2)];
+  const u = clamp((t - k1[0]) / (k2[0] - k1[0]));
+  for (let j = 0; j < 3; j++) {
+    camPos.setComponent(j, cr(k0[1][j], k1[1][j], k2[1][j], k3[1][j], u));
+    camTgt.setComponent(j, cr(k0[2][j], k1[2][j], k2[2][j], k3[2][j], u));
+  }
+  camPos.x += Math.sin(t * .55) * .06; camPos.y += Math.sin(t * .83) * .04;
+  camera.position.copy(camPos); camera.lookAt(camTgt);
+}
+
+/* ============================== timeline ============================== */
+const focus = V(), tmp = V(), tmp2 = V(), bgc = new THREE.Color();
+function hangTop(t, i) {
+  if (t < 10) return lerp(11, 4.3, sm(t, 4.8, 6.6));
+  if (t < 14.8) return lerp(4.3, 11, sm(t, 10, 11.6));
+  if (t < 20 || i === 0) return lerp(11, 4.3, sm(t, 14.8, 16.6));
+  return lerp(4.3, 11, sm(t, 20, 21.8));
+}
+function attachK(t, i) {
+  if (i === 2) return 0;
+  if (t < 10) return ramp(t, 6.0, 7.4);
+  if (t < 15.8) return 0;
+  if (t < 20 || i === 0) return ramp(t, 15.8, 17.2);
+  return 0;
+}
+function setPins(t) {
+  focus.copy(STAR).lerp(PHONE, sm(t, 20, 21.6));
+  const p5 = sm(t, 20, 22);
+  hang.forEach((r, i) => {
+    r.pinA.set(focus.x + HOFF[i].x, hangTop(t, i), focus.z + HOFF[i].z);
+    if (i === 0) r.pinA.lerp(tmp.set(PHONE.x - .15, 4.5, PHONE.z - .1), p5);
+    r.wind.set(Math.sin(t * .7 + i) * .7, 0, Math.sin(t * 1.1 + i * 2) * .9);
+  });
+  const hy = t < 10.2 ? 10 : t < 15 ? lerp(10, 1.45, eout(ramp(t, 10.2, 11.9))) : t < 20 ? lerp(1.45, 10, sm(t, 15, 16.8)) : 10;
+  const hzz = t < 15 ? 0 : lerp(0, -3.2, sm(t, 15, 16.6));
+  hz.pinA.set(-8.85 + Math.sin(t * .9) * .25, hy + Math.sin(t * .7) * .06, hzz);
+  hz.pinB.set(8.85, hy, hzz); hz.hasB = true;
+  hz.wind.set(0, 0, Math.sin(t * .8) * 1.2 + Math.sin(t * 2.1) * .5);
+}
+function resetRopes(t) {
+  setPins(t);
+  hang.forEach(r => { r.hasB = false; r.reset(r.pinA, null); });
+  hz.reset(hz.pinA, hz.pinB);
+}
+
+let rotY = 0, prevT = -1, acc = 0, frameNo = 0, t0 = 0, last = 0;
+const STEP = 1 / 120;
+
+function update(t, dt) {
+  // --- colours / mood
+  const dark = sm(t, 10.0, 11.6);
+  bgAt(dark, bgc); scene.background.copy(bgc); scene.fog.color.copy(bgc); fadeMat.color.copy(bgc);
+  shadowFloor.visible = dark < .99; shadowFloor.material.opacity = .62 * (1 - dark);
+  mirror.visible = fadePlane.visible = dark > .01;
+  ropeFloor = dark > .5 ? MIRROR_Y : FLOOR_Y;
+  const s3 = win(t, 10.4, 11.5, 14.6, 15.4), s4 = win(t, 15, 16, 19.6, 20.6), s5 = sm(t, 20.2, 21.5);
+  key.intensity = lerp(2.6, .55, dark); hemi.intensity = lerp(.95, .12, dark); rim.intensity = lerp(1.4, .6, dark);
+  scene.environmentIntensity = lerp(1, .32, dark);
+  let power = 0;
+  if (t > 15.2) { power = t < 16.1 ? ((Math.sin(t * 47) + Math.sin(t * 71) > .2) ? ramp(t, 15.2, 16.1) : .05) : 1; }
+  const tubes = power * (s4 + .75 * s5);
+  neonMatA.color.copy(SAGE_L).multiplyScalar(4 * tubes); neonMatB.color.copy(BLUE_L).multiplyScalar(5 * tubes);
+  tubeA.visible = tubeB.visible = tubes > .01;
+  tubeA.position.copy(focus).add(tmp.set(0, .15, -1.3)); tubeB.position.copy(focus).add(tmp.set(.1, .15, -1.6));
+  const tsc = lerp(.76, .7, s5); tubeA.scale.setScalar(tsc); tubeB.scale.setScalar(tsc);
+  tubeA.rotation.set(Math.sin(t * .4) * .08, Math.sin(t * .3) * .12, 0); tubeB.rotation.set(-.1, Math.cos(t * .35) * .15, 0);
+  neonA.intensity = dark * (5 + 34 * s4 * (.4 + .6 * power) + 12 * s5 + 8 * s3);
+  neonB.intensity = dark * (6 + 40 * s4 * (.4 + .6 * power) + 14 * s5 + 6 * s3);
+  neonC.intensity = dark * (14 * s3 + 20 * s4 + 4 * s5);
+  neonA.position.set(focus.x + Math.cos(t * .8) * 3.2, focus.y + 1.2 + Math.sin(t * 1.1) * .8, focus.z + 1.5 + Math.sin(t * .8) * 1.5);
+  neonB.position.set(focus.x - Math.cos(t * .7) * 3.4, focus.y - .8 + Math.cos(t * .9) * .7, focus.z + 1.2 - Math.sin(t * .7) * 1.6);
+  neonC.position.set(-7 + ((t * 2.6) % 14), 2.4, 2.0);
+  const bgLum = .2126 * bgc.r + .7152 * bgc.g + .0722 * bgc.b;
+  bloom.threshold = lerp(Math.max(1.4, bgLum + .6), 1.25, dark);
+  bloom.strength = lerp(.12, .38, dark) + .22 * s4 * power + .06 * s5;
+  bloom.radius = .42;
+  key.target.position.copy(focus); key.position.copy(focus).add(tmp.set(4, 10, 7));
+
+  // --- wordmark
+  if (wordmark) {
+    const wIn = sm(t, .25, 1.9);
+    wordmark.position.set(.95, -1.62 - (1 - wIn) * 1.4, -3.6);
+    wordmark.material.opacity = wIn * (1 - sm(t, 9.4, 10.5));
+    wordmark.visible = wordmark.material.opacity > .002;
+  }
+
+  // --- star
+  const spin = .35 + 1.6 * bump(t, 2.4, 4.6) + 1.2 * bump(t, 15.6, 17.4);
+  rotY += dt * spin;
+  updateStar(t, rotY);
+  collider.c.copy(starGroup.position); collider.r = .82 * starPresence; collider.w = spin;
+
+  // --- chains
+  setPins(t);
+  hang.forEach((r, i) => {
+    let k = attachK(t, i);
+    if (k > 0) {
+      tmp.copy(ATT[i]).applyMatrix4(starGroup.matrixWorld);
+      if (i === 0 && t >= 20 && phone) { phone.updateMatrixWorld(true); tmp2.copy(phoneTop).applyMatrix4(phone.matrixWorld); tmp.lerp(tmp2, sm(t, 20.15, 21.9)); }
+      r.attach(tmp, k);
+    } else r.attach(tmp, 0);
+  });
+  acc += dt; let steps = 0;
+  while (acc >= STEP && steps < 6) { ropes.forEach(r => r.step(STEP)); acc -= STEP; steps++; }
+  if (steps >= 6) acc = 0;
+  hang.forEach(r => { r.mesh.visible = r.pinA.y < 9.5; if (r.mesh.visible) r.draw(); });
+  hz.mesh.visible = hz.pinA.y < 8.5; if (hz.mesh.visible) hz.draw();
+  const rv = t < 15 ? sm(t, 5.3, 7.7) * (1 - sm(t, 9.9, 10.9)) : sm(t, 15.7, 17.8) * (1 - sm(t, 19.9, 21.0));
+  rings.forEach((r, i) => r.update(t, focus, clamp(rv * 1.04 - i * .04)));
+
+  // --- cards
+  cards.forEach((c, i) => {
+    const ein = eout(ramp(t, 10.9 + i * .22, 12.3 + i * .22)), eo = eio(ramp(t, 14.4 + i * .12, 15.3 + i * .12));
+    c.visible = ein > 0 && eo < 1;
+    if (!c.visible) return;
+    c.position.set(CARD_X[i] + eo * (i - 1) * 2.5, -.55 + (1 - ein) * -4.2 + Math.sin(t * .9 + i * 1.7) * .09 + eo * 3.2, CARD_Z[i] + eo * 1.5);
+    c.rotation.set(-.12 + (1 - ein) * -1.1 + Math.sin(t * .6 + i) * .06 - eo * .6, CARD_BASE[i] + Math.sin(t * .75 + i * 2.1) * .32 + (1 - ein) * 1.4 * (i - 1 || 1) + eo * 1.6, Math.sin(t * .5 + i) * .03);
+    c.scale.setScalar(Math.max(.001, (.7 + .3 * ein) * (1 - eo)));
+  });
+
+  // --- phone
+  if (phone) {
+    const pin = eout(ramp(t, 20.3, 22.6));
+    phone.visible = t > 20.25;
+    phone.position.set(PHONE.x, lerp(7.8, PHONE.y, pin) + Math.sin(t * 1.1) * .06 * pin, PHONE.z);
+    phone.rotation.set(.06 + Math.sin(t * .7) * .05, lerp(3.4, -.32, pin) + Math.sin(t * .6) * .22 * pin, lerp(.35, 0, pin) + Math.sin(t * .8) * .03);
+  }
+  camAt(t);
+}
+
+function frame(now) {
+  if (!t0) { t0 = now; last = now; }
+  const dt = Math.min(.05, (now - last) / 1000); last = now;
+  const t = FREEZE ? START : ((START + (now - t0) / 1000) % LOOP + LOOP) % LOOP;
+  if (t < prevT) { rotY = 0; resetRopes(t); }
+  prevT = t;
+  update(t, dt);
+  updUI(t, frameNo++);
+  composer.render(dt);
+}
+
+/* ============================== boot ============================== */
+(async () => {
+  try {
+    await Promise.race([
+      Promise.all([document.fonts.load(`400 80px ${SERIF}`), document.fonts.load(`italic 400 80px ${SERIF}`), document.fonts.load(`400 20px ${SANS}`), document.fonts.load(`500 20px ${SANS}`), document.fonts.load(`600 20px ${SANS}`)]),
+      new Promise(r => setTimeout(r, 3500))
+    ]);
+  } catch (e) {}
+  buildWordmark(); buildCards(); buildPhone();
+  resetRopes(START % LOOP);
+  // warm the ropes so they start settled
+  for (let i = 0; i < 120; i++) ropes.forEach(r => r.step(STEP));
+  update(START % LOOP, 0); composer.render(0); // compile shaders before the show
+  const ld = document.getElementById('load'); ld.style.opacity = 0; setTimeout(() => ld.remove(), 700);
+  renderer.setAnimationLoop(frame);
+})();
+</script>
+</body>
+</html>
