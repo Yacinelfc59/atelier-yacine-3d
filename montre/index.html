@@ -1,0 +1,518 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Atelier Yacine — Calibre AY·01</title>
+<meta name="description" content="Atelier Yacine — le souci du détail. Montre squelette entièrement modélisée en code.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Work+Sans:wght@400;500&display=swap" rel="stylesheet">
+<style>
+*{margin:0;padding:0;box-sizing:border-box;cursor:none!important}
+html,body{width:100%;height:100%;overflow:hidden;background:#020309}
+::-webkit-scrollbar{display:none}
+#stage{position:absolute;left:50%;top:50%;width:1920px;height:1080px;overflow:hidden;background:#020309}
+#c{position:absolute;inset:0;width:1920px;height:1080px;display:block}
+#title{position:absolute;left:1190px;top:50%;transform:translateY(-50%);color:#F4EFE7;opacity:0}
+#title h1{font-family:'Instrument Serif',serif;font-weight:400;font-size:132px;line-height:.95;letter-spacing:-.01em;white-space:nowrap}
+#title .rule{width:0;height:1px;margin:34px 0 26px;background:linear-gradient(90deg,#d9b15f,rgba(217,177,95,0))}
+#title p{font-family:'Instrument Serif',serif;font-style:italic;font-size:38px;color:#B4CDB8;letter-spacing:.01em}
+#fade{position:absolute;inset:0;background:#020309;opacity:1;pointer-events:none}
+#vig{position:absolute;inset:0;pointer-events:none;background:radial-gradient(ellipse at 50% 50%,transparent 58%,rgba(0,0,0,.55) 100%)}
+</style>
+<script type="importmap">
+{"imports":{
+  "three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js",
+  "three/addons/":"https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"
+}}
+</script>
+</head>
+<body>
+<div id="stage">
+  <canvas id="c" width="1920" height="1080"></canvas>
+  <div id="vig"></div>
+  <div id="title"><h1>Atelier Yacine</h1><div class="rule" id="rule"></div><p>Le souci du détail</p></div>
+  <div id="fade"></div>
+</div>
+<script type="module">
+import * as THREE from 'three';
+import { EffectComposer } from 'three/addons/postprocessing/EffectComposer.js';
+import { RenderPass } from 'three/addons/postprocessing/RenderPass.js';
+import { BokehPass } from 'three/addons/postprocessing/BokehPass.js';
+import { UnrealBloomPass } from 'three/addons/postprocessing/UnrealBloomPass.js';
+import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
+import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
+import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js';
+
+const W = 1920, H = 1080, LOOP = 20, TAU = Math.PI * 2;
+const qs = new URLSearchParams(location.search);
+const START = parseFloat(qs.get('t') || '0') || 0, FREEZE = qs.has('freeze'), CAPTURE = qs.has('capture');
+const stage = document.getElementById('stage');
+const fit = () => { const s = Math.min(innerWidth / W, innerHeight / H); stage.style.transform = `translate(-50%,-50%) scale(${s})`; };
+addEventListener('resize', fit); fit();
+const clamp = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x));
+const lerp = (a, b, x) => a + (b - a) * x;
+const ramp = (t, a, b) => clamp((t - a) / (b - a));
+const eio = x => x < .5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2;
+const sm = (t, a, b) => eio(ramp(t, a, b));
+const V2 = (x, y) => new THREE.Vector2(x, y);
+
+/* ============================== renderer / post ============================== */
+const renderer = new THREE.WebGLRenderer({ canvas: document.getElementById('c'), antialias: false, powerPreference: 'high-performance' });
+renderer.setPixelRatio(1); renderer.setSize(W, H, false);
+renderer.toneMapping = THREE.ACESFilmicToneMapping; renderer.toneMappingExposure = 1.05;
+renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+const scene = new THREE.Scene();
+scene.background = new THREE.Color(0x020309);
+const envTex = new THREE.PMREMGenerator(renderer).fromScene(new RoomEnvironment(), 0.03).texture;
+scene.environment = envTex; scene.environmentIntensity = .75;
+const camera = new THREE.PerspectiveCamera(30, W / H, .02, 60);
+
+const composer = new EffectComposer(renderer, new THREE.WebGLRenderTarget(W, H, { type: THREE.HalfFloatType, samples: 4 }));
+composer.setPixelRatio(1); composer.setSize(W, H);
+composer.addPass(new RenderPass(scene, camera));
+const bokeh = new BokehPass(scene, camera, { focus: 1, aperture: .01, maxblur: .012 });
+composer.addPass(bokeh);
+const bloom = new UnrealBloomPass(new THREE.Vector2(W, H), .18, .38, 1.25);
+composer.addPass(bloom);
+composer.addPass(new OutputPass());
+
+/* ============================== lights ============================== */
+scene.add(new THREE.HemisphereLight(0x8090b0, 0x05070f, .25));
+const spotA = new THREE.SpotLight(0xffd59a, 70, 0, .62, .65, 2);
+spotA.position.set(3.0, -1.4, 1.35); spotA.castShadow = true;
+spotA.shadow.mapSize.set(2048, 2048); spotA.shadow.camera.near = .5; spotA.shadow.camera.far = 12; spotA.shadow.bias = -.0002; spotA.shadow.normalBias = .006;
+const spotB = new THREE.SpotLight(0xffe3b8, 32, 0, .6, .7, 2);
+spotB.position.set(-2.8, 2.3, 1.15);
+const accent = new THREE.PointLight(0x8DAA92, 9, 0, 2); accent.position.set(.4, -2.6, .55);
+const rimL = new THREE.SpotLight(0x9fb3ff, 30, 0, .5, .8, 2); rimL.position.set(-1.5, -1, -4);
+scene.add(spotA, spotA.target, spotB, spotB.target, accent, rimL, rimL.target);
+
+/* ============================== procedural textures ============================== */
+function canvasTex(w, h, draw, srgb = false, rep) {
+  const cv = document.createElement('canvas'); cv.width = w; cv.height = h; draw(cv.getContext('2d'), w, h);
+  const t = new THREE.CanvasTexture(cv); if (srgb) t.colorSpace = THREE.SRGBColorSpace;
+  t.wrapS = t.wrapT = THREE.RepeatWrapping; t.anisotropy = renderer.capabilities.getMaxAnisotropy();
+  if (rep) { t.repeat.set(rep, rep); t.offset.set(.5, .5); }
+  return t;
+}
+// Côtes de Genève (diagonal waves) — world-space UVs on extruded caps
+function genevaDraw(g, w, h) {
+  const img = g.createImageData(w, h), c = Math.cos(.55), s = Math.sin(.55);
+  for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) {
+    const u = (x * c + y * s) / w * 7, f = u - Math.floor(u);
+    const v = Math.pow(Math.sin(f * Math.PI), .7) * 200 + 30 + Math.random() * 12;
+    const i = (y * w + x) * 4; img.data[i] = img.data[i + 1] = img.data[i + 2] = v; img.data[i + 3] = 255;
+  }
+  g.putImageData(img, 0, 0);
+}
+const genevaBump = canvasTex(1024, 1024, genevaDraw, false, .34);
+const perlage = canvasTex(1024, 1024, (g, w, h) => {
+  g.fillStyle = '#777'; g.fillRect(0, 0, w, h);
+  const step = 40;
+  for (let y = -step; y < h + step; y += step * .82) for (let x = -step; x < w + step; x += step * .82) {
+    const ox = ((y / (step * .82)) | 0) % 2 ? step * .41 : 0;
+    const gr = g.createRadialGradient(x + ox, y, 2, x + ox, y, step * .62);
+    gr.addColorStop(0, '#fff'); gr.addColorStop(.35, '#999'); gr.addColorStop(.7, '#333'); gr.addColorStop(.72, '#bbb'); gr.addColorStop(1, 'rgba(120,120,120,0)');
+    g.fillStyle = gr; g.beginPath(); g.arc(x + ox, y, step * .62, 0, TAU); g.fill();
+  }
+}, false, .45);
+const grain = canvasTex(512, 512, (g, w, h) => {
+  const img = g.createImageData(w, h);
+  for (let i = 0; i < img.data.length; i += 4) { const v = 110 + Math.random() * 60; img.data[i] = img.data[i + 1] = img.data[i + 2] = v; img.data[i + 3] = 255; }
+  g.putImageData(img, 0, 0); g.filter = 'blur(1px)'; g.drawImage(g.canvas, 0, 0);
+}, false);
+grain.repeat.set(3, 3);
+
+/* ============================== materials ============================== */
+const M = {
+  gold: new THREE.MeshPhysicalMaterial({ color: 0xe6b85c, metalness: 1, roughness: .16, clearcoat: .4, clearcoatRoughness: .1 }),
+  brass: new THREE.MeshPhysicalMaterial({ color: 0xd9a646, metalness: 1, roughness: .24, clearcoat: .25 }),
+  steel: new THREE.MeshPhysicalMaterial({ color: 0xc9ced6, metalness: 1, roughness: .12 }),
+  case: new THREE.MeshPhysicalMaterial({ color: 0x40454e, metalness: 1, roughness: .15, clearcoat: 1, clearcoatRoughness: .06 }),
+  blued: new THREE.MeshPhysicalMaterial({ color: 0x1a2a78, metalness: 1, roughness: .32, clearcoat: .3, clearcoatRoughness: .3, bumpMap: genevaBump, bumpScale: 1.6 }),
+  bluedSide: new THREE.MeshPhysicalMaterial({ color: 0x1d2d80, metalness: 1, roughness: .14, clearcoat: .6 }),
+  plate: new THREE.MeshPhysicalMaterial({ color: 0x2a2d35, metalness: 1, roughness: .38, bumpMap: perlage, bumpScale: 1.2 }),
+  jewel: new THREE.MeshPhysicalMaterial({ color: 0x8DAA92, transmission: 1, thickness: .06, ior: 1.76, roughness: .02, metalness: 0, attenuationColor: new THREE.Color(0x5f8f68), attenuationDistance: .12, specularIntensity: 1, clearcoat: 1, emissive: 0x3d6046, emissiveIntensity: .35 }),
+  leather: new THREE.MeshPhysicalMaterial({ color: 0x0B1440, roughness: .62, metalness: 0, sheen: .7, sheenColor: new THREE.Color(0x4a5aa0), sheenRoughness: .5, bumpMap: grain, bumpScale: 1.2, clearcoat: .15 }),
+  stitch: new THREE.MeshStandardMaterial({ color: 0xB4CDB8, roughness: .7 }),
+  dark: new THREE.MeshStandardMaterial({ color: 0x050608, roughness: .5, metalness: .2 }),
+};
+
+/* ============================== geometry helpers ============================== */
+function extrude(shape, depth, bevel = .006, curveSegments = 28) {
+  const g = new THREE.ExtrudeGeometry(shape, { depth, bevelEnabled: bevel > 0, bevelThickness: bevel, bevelSize: bevel * .8, bevelOffset: 0, bevelSegments: 2, curveSegments });
+  g.translate(0, 0, -depth / 2); return g;
+}
+const circlePath = (r, x = 0, y = 0) => { const p = new THREE.Path(); p.absarc(x, y, r, 0, TAU, true); return p; };
+function gearShape({ R, n = 0, saw = false, spokes = 0, rim = .055, hub = .07, spokeW = .04, hole = .022, phase = 0 }) {
+  const s = new THREE.Shape();
+  let rr = R;
+  if (n > 0) {
+    const m = 2 * R / n, ro = R + (saw ? 1.25 : .95) * m; rr = R - 1.15 * m;
+    const p = TAU / n;
+    for (let i = 0; i < n; i++) {
+      const a = i * p;
+      const pts = saw ? [[rr, a], [ro, a + .72 * p], [ro * .992, a + .8 * p], [rr, a + .84 * p]]
+        : [[rr, a], [ro, a + .16 * p], [ro, a + .34 * p], [rr, a + .5 * p]];
+      pts.forEach(([r, aa], k) => { const x = Math.cos(aa) * r, y = Math.sin(aa) * r; (i === 0 && k === 0) ? s.moveTo(x, y) : s.lineTo(x, y); });
+    }
+    s.closePath();
+  } else s.absarc(0, 0, R, 0, TAU, false);
+  if (hole > 0) s.holes.push(circlePath(hole));
+  if (spokes > 0) {
+    const ri = rr - rim, step = TAU / spokes;
+    for (let k = 0; k < spokes; k++) {
+      const b = k * step + phase, dO = spokeW / 2 / ri, dI = Math.min(step * .3, spokeW / 2 / hub);
+      const p = new THREE.Path();
+      p.moveTo(Math.cos(b + dO) * ri, Math.sin(b + dO) * ri);
+      p.absarc(0, 0, ri, b + dO, b + step - dO, false);
+      p.lineTo(Math.cos(b + step - dI) * hub, Math.sin(b + step - dI) * hub);
+      p.absarc(0, 0, hub, b + step - dI, b + dI, true);
+      p.closePath();
+      s.holes.push(p);
+    }
+  }
+  return s;
+}
+function bone(ax, ay, ra, bx, by, rb, waist) {   // elegant watch-bridge outline between two bosses
+  const s = new THREE.Shape(), dx = bx - ax, dy = by - ay, L = Math.hypot(dx, dy), ux = dx / L, uy = dy / L, nx = -uy, ny = ux;
+  const a0 = Math.atan2(ny, nx);
+  s.absarc(ax, ay, ra, a0, a0 + Math.PI, false);
+  const mx = (ax + bx) / 2, my = (ay + by) / 2;
+  s.quadraticCurveTo(mx - nx * waist, my - ny * waist, bx - nx * rb, by - ny * rb);
+  s.absarc(bx, by, rb, a0 + Math.PI, a0 + TAU, false);
+  s.quadraticCurveTo(mx + nx * waist, my + ny * waist, ax + nx * ra, ay + ny * ra);
+  return s;
+}
+
+/* ============================== watch ============================== */
+const watch = new THREE.Group(); scene.add(watch);
+const mech = new THREE.Group(); watch.add(mech);
+const add = (geo, mat, x = 0, y = 0, z = 0, parent = mech, shadow = true) => {
+  const m = new THREE.Mesh(geo, mat); m.position.set(x, y, z); m.castShadow = shadow; m.receiveShadow = true; parent.add(m); return m;
+};
+
+/* case (lathe around z) */
+{
+  const prof = [[0, -.46], [1.55, -.46], [1.82, -.43], [1.98, -.33], [2.06, -.16], [2.08, .02], [2.05, .18], [1.98, .29], [1.9, .345], [1.8, .35], [1.775, .33], [1.765, .14], [1.74, .12]].map(([r, z]) => V2(r, z));
+  const g = new THREE.LatheGeometry(prof, 160); g.rotateX(Math.PI / 2);
+  const c = add(g, M.case, 0, 0, 0, watch); c.material.side = THREE.DoubleSide;
+  // bezel inner chamfer ring (polished)
+  const bz = new THREE.Mesh(new THREE.TorusGeometry(1.83, .028, 16, 160), M.steel); bz.position.z = .345; watch.add(bz);
+  // lugs
+  for (const sx of [-1, 1]) for (const sy of [-1, 1]) {
+    const l = add(new RoundedBoxGeometry(.3, .78, .34, 4, .1), M.case, sx * .82, sy * 2.0, -.07, watch);
+    l.rotation.x = sy * -.12;
+  }
+  // crown + tube
+  const cs = new THREE.Shape(); const nR = 36;
+  for (let i = 0; i <= nR * 4; i++) { const a = i / (nR * 4) * TAU, r = .24 + .016 * Math.pow(Math.abs(Math.cos(a * nR / 2)), .5); i ? cs.lineTo(Math.cos(a) * r, Math.sin(a) * r) : cs.moveTo(Math.cos(a) * r, Math.sin(a) * r); }
+  const cg = extrude(cs, .2, .02, 8); cg.rotateY(Math.PI / 2);
+  add(cg, M.case, 2.24, 0, -.03, watch);
+  const capG = new THREE.CylinderGeometry(.16, .17, .03, 48); capG.rotateZ(Math.PI / 2);
+  add(capG, M.gold, 2.36, 0, -.03, watch);
+  const tube = new THREE.CylinderGeometry(.085, .085, .18, 32); tube.rotateZ(Math.PI / 2);
+  add(tube, M.steel, 2.08, 0, -.03, watch);
+  // movement plate (perlage)
+  const pl = add(extrude(gearShape({ R: 1.77, hole: 0 }), .08, .004, 96), [M.plate, M.case], 0, 0, -.33, watch, false);
+  pl.receiveShadow = true;
+}
+
+/* straps */
+{
+  const SW = 1.36, ST = .12, L = 5.2, S0 = .25, BR = 2.0, SEG = 90;
+  const strapCenter = (s, sign) => {
+    if (s < S0) return [sign * (2.05 + s), -.1];
+    const a = (s - S0) / BR;
+    return [sign * (2.05 + S0 + BR * Math.sin(Math.min(a, Math.PI * .62))), -.1 - BR * (1 - Math.cos(Math.min(a, Math.PI * .62)))];
+  };
+  for (const sign of [-1, 1]) {
+    const g = new RoundedBoxGeometry(SW, L, ST, 6, .05);
+    const g2 = new THREE.BoxGeometry(SW, L, ST, 8, SEG, 2);
+    const geo = g2, pos = geo.attributes.position;
+    for (let i = 0; i < pos.count; i++) {
+      const x = pos.getX(i), s = pos.getY(i) + L / 2, n = pos.getZ(i);
+      const a = s < S0 ? 0 : Math.min((s - S0) / BR, Math.PI * .62);
+      const [cy, cz] = strapCenter(s, sign);
+      const taper = 1 - .1 * clamp((s - 1) / 4);
+      pos.setXYZ(i, x * taper, cy + n * Math.sin(a) * sign, cz + n * Math.cos(a));
+    }
+    geo.computeVertexNormals(); g.dispose();
+    add(geo, M.leather, 0, 0, 0, watch);
+    // stitching
+    const stG = new THREE.CapsuleGeometry(.012, .05, 3, 6);
+    const N = 54, st = new THREE.InstancedMesh(stG, M.stitch, N * 2), m4 = new THREE.Matrix4(), q = new THREE.Quaternion(), e = new THREE.Euler();
+    for (let k = 0; k < N; k++) {
+      const s = .12 + k * .085, a = s < S0 ? 0 : Math.min((s - S0) / BR, Math.PI * .62), [cy, cz] = strapCenter(s, sign);
+      const taper = 1 - .1 * clamp((s - 1) / 4);
+      for (const side of [-1, 1]) {
+        e.set(-a * sign, 0, 0); q.setFromEuler(e);
+        m4.compose(new THREE.Vector3(side * (SW / 2 - .1) * taper, cy + (ST / 2 + .004) * Math.sin(a) * sign, cz + (ST / 2 + .004) * Math.cos(a)), q, new THREE.Vector3(1, 1, 1));
+        st.setMatrixAt(k * 2 + (side + 1) / 2, m4);
+      }
+    }
+    watch.add(st);
+  }
+}
+
+/* gear train — coherent ratios (module 0.04), positions from pitch radii */
+const GEARS = [];
+function gear(opts, x, y, z, thick, mat, omega) {
+  const m = add(extrude(gearShape(opts), thick, .005), mat, x, y, z);
+  m.userData.omega = omega; m.userData.phase = opts.phase0 || 0; GEARS.push(m); return m;
+}
+const wE = 5.0, wF = -wE * .10 / .42, wT = -wF * .12 / .46, wC = -wT * .12 / .56, wB = -wC * .14 / .66, wCW = -wB * .28 / .16;
+const PC = [0, 0], PB1 = [.514, .613], PB2 = [-.514, .613], PT = [.557, -.390], PF = [.312, -.916], PE = [-.19, -1.051], PBAL = [-.98, -.55], PPAL = [-.585, -.93], PCW = [.514 + .44 * Math.cos(.18), .613 + .44 * Math.sin(.18)];
+// barrels
+for (const P of [PB1, PB2]) gear({ R: .66, n: 33, spokes: 5, rim: .07, hub: .14, spokeW: .07 }, P[0], P[1], -.215, .06, M.brass, wB);
+// center wheel + pinion (minute hand)
+gear({ R: .56, n: 28, spokes: 4, rim: .05, hub: .08, spokeW: .045, phase: .3 }, ...PC, -.14, .04, M.brass, wC);
+gear({ R: .14, n: 7, hole: .02 }, ...PC, -.215, .07, M.steel, wC);
+// third wheel + pinion
+gear({ R: .46, n: 23, spokes: 4, rim: .045, hub: .065, spokeW: .04 }, ...PT, -.205, .04, M.brass, wT);
+gear({ R: .12, n: 6, hole: .018 }, ...PT, -.14, .07, M.steel, wT);
+// fourth wheel + pinion
+gear({ R: .42, n: 21, spokes: 5, rim: .04, hub: .06, spokeW: .035 }, ...PF, -.13, .035, M.brass, wF);
+gear({ R: .12, n: 6, hole: .018 }, ...PF, -.205, .07, M.steel, wF);
+// escape wheel + pinion
+gear({ R: .30, n: 15, saw: true, spokes: 4, rim: .04, hub: .05, spokeW: .03 }, ...PE, -.07, .03, M.steel, wE);
+gear({ R: .10, n: 5, hole: .015 }, ...PE, -.13, .07, M.steel, wE);
+// arbors
+for (const P of [PC, PT, PF, PE, PB1, PB2, PBAL, PPAL]) { const g = new THREE.CylinderGeometry(.022, .022, .4, 16); g.rotateX(Math.PI / 2); add(g, M.steel, P[0], P[1], -.13); }
+
+/* pallet fork */
+const pallet = new THREE.Group(); pallet.position.set(PPAL[0], PPAL[1], -.07); mech.add(pallet);
+{
+  const toE = Math.atan2(PE[1] - PPAL[1], PE[0] - PPAL[0]), toB = Math.atan2(PBAL[1] - PPAL[1], PBAL[0] - PPAL[0]);
+  const s = new THREE.Shape();
+  const arm = (ang, len, w) => [[Math.cos(ang) * len - Math.sin(ang) * w, Math.sin(ang) * len + Math.cos(ang) * w], [Math.cos(ang) * len + Math.sin(ang) * w, Math.sin(ang) * len - Math.cos(ang) * w]];
+  const fk = arm(toB, .42, .025), e1 = arm(toE + .55, .27, .03), e2 = arm(toE - .55, .27, .03);
+  s.moveTo(0, .05); s.lineTo(...fk[0]); s.lineTo(...fk[1]); s.lineTo(.04, -.02);
+  s.lineTo(...e2[1]); s.lineTo(...e2[0]); s.lineTo(0, -.01); s.lineTo(...e1[1]); s.lineTo(...e1[0]); s.closePath();
+  s.holes.push(circlePath(.02));
+  const m = new THREE.Mesh(extrude(s, .025, .004), M.steel); m.castShadow = true; pallet.add(m);
+  for (const a of [toE + .55, toE - .55]) { const st = new THREE.Mesh(new THREE.BoxGeometry(.05, .035, .03), M.jewel); st.position.set(Math.cos(a) * .27, Math.sin(a) * .27, 0); st.rotation.z = a; pallet.add(st); }
+  pallet.userData.rest = 0;
+}
+
+/* balance wheel + hairspring */
+const balance = new THREE.Group(); balance.position.set(PBAL[0], PBAL[1], -.02); mech.add(balance);
+{
+  const w = new THREE.Mesh(extrude(gearShape({ R: .46, spokes: 3, rim: .055, hub: .06, spokeW: .05, hole: .02 }), .045, .006, 64), M.gold); w.castShadow = true; balance.add(w);
+  for (let i = 0; i < 10; i++) { const a = i / 10 * TAU, g = new THREE.CylinderGeometry(.022, .022, .05, 14); g.rotateZ(Math.PI / 2); const sc = new THREE.Mesh(g, M.gold); sc.position.set(Math.cos(a) * .475, Math.sin(a) * .475, 0); sc.rotation.z = a; balance.add(sc); }
+  const pts = []; for (let i = 0; i <= 900; i++) { const u = i / 900, r = .06 + .25 * u, a = u * TAU * 11; pts.push(new THREE.Vector3(Math.cos(a) * r, Math.sin(a) * r, .045)); }
+  var spring = new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts), 1800, .0032, 4), M.steel);
+  mech.add(spring); spring.position.set(PBAL[0], PBAL[1], -.02);
+}
+
+/* bridges (blued steel #0B1440 with Côtes de Genève) */
+const BZ = .035, BT = .055;
+const bridgeMats = [M.blued, M.bluedSide];
+function bridge(shape, z = BZ, t = BT) { return add(extrude(shape, t, .007, 40), bridgeMats, 0, 0, z); }
+// main barrel bridge with engraving
+let mainBridge;
+{
+  const s = new THREE.Shape(), r = .4;
+  const arc = (cx, cy, a1, a2) => { for (let i = 0; i <= 24; i++) { const a = a1 + (a2 - a1) * i / 24; s.lineTo(cx + Math.cos(a) * r, cy + Math.sin(a) * r); } };
+  s.moveTo(PB1[0] + Math.cos(-1.4) * r, PB1[1] + Math.sin(-1.4) * r);
+  arc(PB1[0], PB1[1], -1.4, 1.75);
+  arc(PB2[0], PB2[1], 1.39, 4.54);
+  s.quadraticCurveTo(0, -.13, PB1[0] + Math.cos(-1.4) * r, PB1[1] + Math.sin(-1.4) * r);
+  s.holes.push(circlePath(.03, -.3, .82), circlePath(.03, .3, .82));
+  mainBridge = bridge(s, BZ, .06);
+}
+bridge(bone(...PT, .15, ...PF, .14, .055));
+bridge(bone(...PF, .12, .62, -1.4, .1, .04));
+bridge(bone(...PE, .12, -.02, -1.46, .1, .035));
+bridge(bone(...PPAL, .1, -.78, -1.3, .1, .03));
+bridge(bone(...PBAL, .13, -1.47, -.12, .17, .045), BZ + .03, .05);  // balance cock
+// ratchet + crown wheels on top of barrel bridge
+for (const P of [PB1, PB2]) gear({ R: .28, n: 35, saw: true, spokes: 0, hole: .03 }, P[0], P[1], BZ + .06, .035, M.steel, wB);
+gear({ R: .16, n: 20, hole: .02 }, ...PCW, BZ + .06, .035, M.steel, wCW);
+// screws
+const screwG = new THREE.CylinderGeometry(.04, .045, .025, 32); screwG.rotateX(Math.PI / 2);
+const slotG = new THREE.BoxGeometry(.075, .012, .02);
+for (const P of [PB1, PB2, [-.3, .82], [.3, .82], [.72, -.25], [.6, -1.3], [-.05, -1.4], [-1.42, -.15], [-.75, -1.27]]) {
+  const z = P === PB1 || P === PB2 ? BZ + .085 : BZ + .045;
+  add(screwG, M.steel, P[0], P[1], z); const sl = add(slotG, M.dark, P[0], P[1], z + .008); sl.rotation.z = (P[0] * 7) % 3;
+}
+// jewels in gold chatons
+const chatonG = new THREE.TorusGeometry(.058, .02, 16, 48);
+const jewelG = new THREE.SphereGeometry(.05, 48, 24, 0, TAU, 0, Math.PI / 2); jewelG.rotateX(Math.PI / 2); jewelG.scale(1, 1, .7);
+const JEWELS = [[...PT, BZ + .035], [...PF, BZ + .035], [...PE, BZ + .035], [...PPAL, BZ + .035], [...PBAL, BZ + .06], [-.3, .5, BZ + .04], [.3, .5, BZ + .04]];
+for (const [x, y, z] of JEWELS) { add(chatonG, M.gold, x, y, z); add(jewelG, M.jewel, x, y, z - .005); }
+
+/* dial: skeleton chapter ring, indices, logo, hands */
+const DZ = .135;
+let logo;
+const drawLogo = (g, w, h) => { g.fillStyle = '#000'; g.fillRect(0, 0, w, h); g.fillStyle = '#fff'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.font = '400 200px "Instrument Serif"'; g.fillText('A·y', w / 2, h / 2 + 10); };
+{
+  const ringCv = canvasTex(2048, 2048, (g, w) => {
+    g.fillStyle = '#1b1e25'; g.fillRect(0, 0, w, w);
+    g.translate(w / 2, w / 2); const k = w / 3.6;
+    g.strokeStyle = '#d8d2c6';
+    for (let i = 0; i < 60; i++) { const a = i / 60 * TAU; g.lineWidth = i % 5 ? 2 : 4; g.beginPath(); g.moveTo(Math.cos(a) * 1.74 * k, Math.sin(a) * 1.74 * k); g.lineTo(Math.cos(a) * (i % 5 ? 1.69 : 1.66) * k, Math.sin(a) * (i % 5 ? 1.69 : 1.66) * k); g.stroke(); }
+    g.lineWidth = 1.5; g.beginPath(); g.arc(0, 0, 1.745 * k, 0, TAU); g.stroke();
+    g.beginPath(); g.arc(0, 0, 1.53 * k, 0, TAU); g.stroke();
+  }, true);
+  ringCv.repeat.set(1 / 3.6, 1 / 3.6); ringCv.offset.set(.5, .5);
+  const ring = new THREE.Shape(); ring.absarc(0, 0, 1.77, 0, TAU, false); ring.holes.push(circlePath(1.5));
+  add(extrude(ring, .025, .004, 160), [new THREE.MeshPhysicalMaterial({ map: ringCv, metalness: .7, roughness: .34, clearcoat: .5 }), M.case], 0, 0, DZ, watch);
+  for (let i = 0; i < 12; i++) {
+    if (i === 0) continue;
+    const a = Math.PI / 2 - i / 12 * TAU, len = i % 3 ? .15 : .2, b = add(new RoundedBoxGeometry(i % 3 ? .03 : .045, len, .025, 2, .008), M.gold, Math.cos(a) * 1.6, Math.sin(a) * 1.6, DZ + .022, watch);
+    b.rotation.z = a - Math.PI / 2;
+  }
+  // A·y logo at 12
+  logo = canvasTex(512, 256, (g, w, h) => {
+    g.fillStyle = '#000'; g.fillRect(0, 0, w, h); g.fillStyle = '#fff'; g.textAlign = 'center'; g.textBaseline = 'middle';
+    g.font = '400 200px "Instrument Serif"'; g.fillText('A·y', w / 2, h / 2 + 10);
+  });
+  logo.wrapS = logo.wrapT = THREE.ClampToEdgeWrapping;
+  const lm = M.gold.clone(); lm.alphaMap = logo; lm.alphaTest = .5;
+  const lg = add(new THREE.PlaneGeometry(.36, .18), lm, 0, 1.62, DZ + .016, watch);
+}
+const hands = new THREE.Group(); hands.position.z = DZ + .07; watch.add(hands);
+function handShape(len, w, tail) {
+  const s = new THREE.Shape();
+  s.moveTo(0, -tail); s.lineTo(w * .6, -tail * .4); s.lineTo(w, len * .22); s.lineTo(0, len); s.lineTo(-w, len * .22); s.lineTo(-w * .6, -tail * .4); s.closePath();
+  const h = new THREE.Path(); h.moveTo(0, len * .82); h.lineTo(w * .45, len * .28); h.lineTo(0, len * .14); h.lineTo(-w * .45, len * .28); h.closePath(); s.holes.push(h);
+  s.holes.push(circlePath(.02));
+  return s;
+}
+const hourHand = new THREE.Mesh(extrude(handShape(1.0, .075, .08), .014, .004), M.gold); hourHand.castShadow = true; hands.add(hourHand);
+const minHand = new THREE.Mesh(extrude(handShape(1.45, .06, .09), .014, .004), M.gold); minHand.castShadow = true; minHand.position.z = .03; hands.add(minHand);
+{ const cap = new THREE.Mesh(new THREE.CylinderGeometry(.055, .06, .03, 32), M.gold); cap.rotation.x = Math.PI / 2; cap.position.z = .055; hands.add(cap); const jw = new THREE.Mesh(jewelG, M.jewel); jw.position.z = .065; jw.scale.setScalar(.6); hands.add(jw); }
+
+/* engraving on the main bridge (gold-filled) */
+function engrave() {
+  const bb = new THREE.Box3().setFromBufferAttribute(mainBridge.geometry.attributes.position);
+  const bw = bb.max.x - bb.min.x, bh = bb.max.y - bb.min.y, PX = 1400;
+  const cw = Math.round(bw * PX), ch = Math.round(bh * PX);
+  const toPx = (x, y) => [(x - bb.min.x) * PX, ch - (y - bb.min.y) * PX];
+  const text = (g, fill) => {
+    g.fillStyle = fill; g.textAlign = 'center'; g.textBaseline = 'alphabetic';
+    let [x, y] = toPx(0, .315);
+    g.font = '400 118px "Instrument Serif"'; try { g.letterSpacing = '14px'; } catch (e) {}
+    g.fillText('ATELIER YACINE', x, y);
+    [x, y] = toPx(0, .215); g.font = '500 30px "Work Sans"'; try { g.letterSpacing = '12px'; } catch (e) {}
+    g.fillText('CALIBRE AY·01  —  DUNKERQUE', x, y);
+    g.lineWidth = 3; g.strokeStyle = fill; g.beginPath(); const [a1, b1] = toPx(-.33, .27), [a2] = toPx(.33, .27); g.moveTo(a1, b1); g.lineTo(a2, b1); g.stroke();
+  };
+  const colCv = document.createElement('canvas'); colCv.width = cw; colCv.height = ch;
+  const cg = colCv.getContext('2d'); cg.fillStyle = '#25337f'; cg.fillRect(0, 0, cw, ch); text(cg, '#e8b85a');
+  const bumpCv = document.createElement('canvas'); bumpCv.width = cw; bumpCv.height = ch;
+  const bg = bumpCv.getContext('2d');
+  // côtes de genève in the bump, matching the world-space pattern of the other bridges closely enough
+  bg.fillStyle = '#888'; bg.fillRect(0, 0, cw, ch);
+  const img = bg.getImageData(0, 0, cw, ch), c = Math.cos(.55), sn = Math.sin(.55);
+  for (let y = 0; y < ch; y++) for (let x = 0; x < cw; x++) {
+    const wx = bb.min.x + x / PX, wy = bb.min.y + (ch - y) / PX;
+    const u = (wx * c - wy * sn) * 2.4, f = u - Math.floor(u), v = Math.pow(Math.sin(f * Math.PI), .7) * 170 + 50;
+    const i = (y * cw + x) * 4; img.data[i] = img.data[i + 1] = img.data[i + 2] = v;
+  }
+  bg.putImageData(img, 0, 0);
+  bg.filter = 'blur(1.2px)'; text(bg, '#000'); bg.filter = 'none';
+  const mk = cv => { const t = new THREE.CanvasTexture(cv); t.anisotropy = renderer.capabilities.getMaxAnisotropy(); t.repeat.set(1 / bw, 1 / bh); t.offset.set(-bb.min.x / bw, -bb.min.y / bh); return t; };
+  const map = mk(colCv); map.colorSpace = THREE.SRGBColorSpace;
+  const metalCv = document.createElement('canvas'); metalCv.width = cw; metalCv.height = ch;
+  const mg = metalCv.getContext('2d'); mg.fillStyle = '#7a7a7a'; mg.fillRect(0, 0, cw, ch); text(mg, '#2a2a2a');
+  mainBridge.material = [new THREE.MeshPhysicalMaterial({ map, metalness: 1, roughness: .3, roughnessMap: mk(metalCv), clearcoat: .55, clearcoatRoughness: .2, bumpMap: mk(bumpCv), bumpScale: 2.2 }), M.bluedSide];
+}
+
+/* ============================== camera path ============================== */
+const KEYS = [  // t, cam pos, look target, focus point (in watch space at rest), aperture
+  [0, [.78, -1.38, .44], [.30, -.90, .04], [.312, -.916, .07], .05],
+  [2.6, [.42, -1.45, .40], [.18, -.95, .02], [.312, -.916, .07], .05],
+  [5.0, [-.12, -1.42, .44], [-.22, -.92, .0], [-.19, -1.05, .03], .045],
+  [6.6, [-1.0, -.04, .66], [-.42, .32, .07], [-.42, .3, .09], .03],
+  [8.4, [-.05, -.02, .78], [.0, .31, .07], [.0, .3, .09], .028],
+  [10.0, [.82, .0, .78], [.32, .34, .06], [.25, .3, .09], .022],
+  [12.4, [1.3, -2.3, 3.4], [.15, -.05, 0], [0, 0, .15], .008],
+  [15.0, [.45, -.9, 7.9], [.25, 0, 0], [0, 0, .2], .0028],
+  [17.5, [.3, .3, 12.4], [1.95, .1, 0], [0, 0, .2], .0022],
+  [20.0, [.15, .45, 12.0], [2.0, .1, 0], [0, 0, .2], .0022],
+];
+const cr = (a, b, c, d, u) => { const u2 = u * u, u3 = u2 * u; return .5 * (2 * b + (-a + c) * u + (2 * a - 5 * b + 4 * c - d) * u2 + (-a + 3 * b - 3 * c + d) * u3); };
+const _pos = new THREE.Vector3(), _tgt = new THREE.Vector3(), _foc = new THREE.Vector3();
+function cam(t) {
+  let i = 0; while (i < KEYS.length - 2 && t >= KEYS[i + 1][0]) i++;
+  const k0 = KEYS[Math.max(0, i - 1)], k1 = KEYS[i], k2 = KEYS[i + 1], k3 = KEYS[Math.min(KEYS.length - 1, i + 2)];
+  const u = clamp((t - k1[0]) / (k2[0] - k1[0]));
+  for (let j = 0; j < 3; j++) {
+    _pos.setComponent(j, cr(k0[1][j], k1[1][j], k2[1][j], k3[1][j], u));
+    _tgt.setComponent(j, cr(k0[2][j], k1[2][j], k2[2][j], k3[2][j], u));
+    _foc.setComponent(j, lerp(k1[3][j], k2[3][j], eio(u)));
+  }
+  const ap = Math.exp(lerp(Math.log(k1[4]), Math.log(k2[4]), eio(u)));
+  return ap;
+}
+
+/* ============================== timeline ============================== */
+const title = document.getElementById('title'), rule = document.getElementById('rule'), fade = document.getElementById('fade');
+const _w = new THREE.Vector3();
+function update(t) {
+  // mechanics
+  // time-lapse in act 3: the whole train (and hands) accelerates coherently
+  const tau = t + 247.4 * sm(t, 10.4, 14.6);
+  for (const g of GEARS) g.rotation.z = g.userData.phase + g.userData.omega * tau;
+  const f = 2.0, A = 2.3, ph = TAU * f * t;
+  balance.rotation.z = A * Math.sin(ph);
+  spring.rotation.z = A * Math.sin(ph) * .5; spring.scale.setScalar(1 + .025 * Math.sin(ph));
+  pallet.rotation.z = .16 * Math.tanh(6 * Math.sin(ph));
+  // hands: driven by the centre wheel, timed so that 10:08 lands in the hero shot
+  // 7:25 during the bridge fly-over (hands clear of the engraving), 10:08 for the hero shot
+  const th = THREE.MathUtils.degToRad(150) + (-wC) * (tau - 7.5);
+  minHand.rotation.z = -th;
+  hourHand.rotation.z = -(THREE.MathUtils.degToRad(222.5) + (th - THREE.MathUtils.degToRad(150)) / 12);
+
+  // watch pose (only moves in the last act)
+  const p4 = sm(t, 14.2, 17.2);
+  watch.rotation.set(lerp(0, -.32, p4), lerp(0, -.62, p4) - .07 * Math.max(0, t - 17.2), lerp(0, .06, p4));
+  watch.position.set(0, 0, 0);
+
+  // camera
+  const ap = cam(t);
+  camera.position.copy(_pos); camera.lookAt(_tgt);
+  watch.updateMatrixWorld(true);
+  _w.copy(_foc).applyMatrix4(watch.matrixWorld);
+  bokeh.uniforms.focus.value = camera.position.distanceTo(_w);
+  bokeh.uniforms.aperture.value = ap;
+  bokeh.uniforms.maxblur.value = lerp(.016, .006, sm(t, 10, 15));
+
+  // light breathing
+  spotA.target.position.set(0, -.4, 0); spotB.target.position.set(0, .3, 0); rimL.target.position.set(0, 0, 0);
+  spotA.intensity = 70 + 10 * Math.sin(t * .6);
+  accent.intensity = lerp(9, 5, sm(t, 10, 15));
+  scene.environmentIntensity = lerp(.7, .9, sm(t, 10, 15));
+
+  // text + loop fade
+  const tin = sm(t, 16.0, 17.6), tout = sm(t, 19.25, 19.9);
+  title.style.opacity = (tin * (1 - tout)).toFixed(3);
+  title.style.transform = `translateY(-50%) translateX(${(1 - tin) * 40}px)`;
+  title.style.filter = `blur(${((1 - tin) * 8).toFixed(2)}px)`;
+  rule.style.width = (sm(t, 16.6, 18.2) * 320) + 'px';
+  fade.style.opacity = Math.max(1 - sm(t, 0, .9), sm(t, 19.35, 19.98)).toFixed(3);
+}
+
+/* ============================== boot ============================== */
+let t0 = 0;
+function frame(now) {
+  if (!t0) t0 = now;
+  const t = FREEZE ? START : (START + (now - t0) / 1000) % LOOP;
+  update(t); composer.render();
+}
+(async () => {
+  try { await Promise.race([Promise.all(['400 100px "Instrument Serif"', 'italic 400 40px "Instrument Serif"', '500 30px "Work Sans"'].map(f => document.fonts.load(f))), new Promise(r => setTimeout(r, 3500))]); } catch (e) {}
+  engrave();
+  drawLogo(logo.image.getContext('2d'), 512, 256); logo.needsUpdate = true;
+  // the logo canvas was drawn before fonts were ready: redraw it now
+  [1, 7.5, 16].forEach(x => { update(x); composer.render(); });
+  if (CAPTURE) { window.__frame = t => { update(t); composer.render(); return true; }; window.__ready = true; }
+  else renderer.setAnimationLoop(frame);
+})();
+</script>
+</body>
+</html>
