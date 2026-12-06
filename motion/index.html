@@ -1,0 +1,571 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Atelier Yacine — Motion reel</title>
+<meta name="description" content="Atelier Yacine — motion reel. Chaque pixel est du code.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Work+Sans:wght@300;400;500;600;800;900&display=swap" rel="stylesheet">
+<style>
+:root{--navy:#0B1440;--sage:#8DAA92;--sage2:#B4CDB8;--cream:#F4EFE7}
+*{margin:0;padding:0;box-sizing:border-box;cursor:none!important}
+html,body{width:100%;height:100%;overflow:hidden;background:#0B1440}
+::-webkit-scrollbar{display:none}
+#stage{position:absolute;left:50%;top:50%;width:1920px;height:1080px;overflow:hidden;background:var(--navy);font-family:'Work Sans',sans-serif;color:var(--cream)}
+#gl,#grid,#chart,.layer{position:absolute;inset:0;width:1920px;height:1080px}
+.layer{visibility:hidden;opacity:0}
+#grid{pointer-events:none}
+
+/* 1 — chart */
+#chart{overflow:visible}
+#chart text{font-family:'Work Sans',sans-serif;fill:#F4EFE7}
+
+/* 2 — ATELIER */
+#s2{background:var(--cream);color:var(--navy);display:flex;flex-direction:column;align-items:center;justify-content:center}
+#s2 .word{display:flex;font-family:'Instrument Serif',serif;font-size:330px;line-height:.9;letter-spacing:-.02em}
+#s2 .m{display:block;overflow:hidden;padding:0 .01em .06em}
+#s2 .m span{display:block;will-change:transform}
+#s2 .sub{margin-top:36px;font-size:18px;letter-spacing:.42em;text-transform:uppercase;font-weight:500;overflow:hidden}
+#s2 .sub span{display:block}
+#s2 .sub i{font-style:normal;color:var(--sage)}
+
+/* 3 — MOTION */
+#s3{perspective:1300px;perspective-origin:50% 50%}
+#s3 .mo{position:absolute;left:50%;top:50%;font-weight:900;font-size:400px;line-height:1;letter-spacing:-.045em;white-space:nowrap;transform-style:preserve-3d;margin:-200px 0 0 -880px;width:1760px;text-align:center}
+#s3 .fill{color:var(--sage)}
+#s3 .ln{color:transparent;-webkit-text-stroke:2px #B4CDB8}
+#s3 .bar{position:absolute;left:0;top:820px;height:2px;width:1920px;background:var(--sage2);transform-origin:left center}
+#s3 .tag{position:absolute;left:96px;top:236px;font-size:16px;letter-spacing:.3em;text-transform:uppercase}
+#s3 .tag b{font-family:'Instrument Serif',serif;font-weight:400;font-style:italic;font-size:30px;letter-spacing:0;text-transform:none;color:var(--sage2);margin-left:10px}
+
+/* 4 — caption */
+#s4 .cap{position:absolute;left:0;right:0;bottom:118px;text-align:center;font-size:16px;letter-spacing:.4em;text-transform:uppercase;color:var(--sage2)}
+
+/* 5 / 7 captions */
+.big-cap{position:absolute;left:96px;bottom:150px;font-family:'Instrument Serif',serif;font-size:64px;line-height:1}
+.big-cap i{color:var(--sage2)}
+.big-cap small{display:block;font-family:'Work Sans',sans-serif;font-size:15px;letter-spacing:.32em;text-transform:uppercase;margin-bottom:16px;opacity:.7}
+
+/* 8 — end */
+#s8{display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center}
+#s8 .l1{display:flex;gap:30px;font-weight:800;font-size:124px;letter-spacing:-.035em;line-height:1}
+#s8 .l1 .m{overflow:hidden;padding-bottom:.08em}
+#s8 .l1 .m span{display:block}
+#s8 .l1 .c{color:var(--sage)}
+#s8 .l2{margin-top:54px;font-family:'Instrument Serif',serif;font-size:62px;display:flex;align-items:center;gap:26px}
+#s8 .l2 i{font-style:normal;color:var(--sage)}
+#s8 .l2 .u{font-family:'Work Sans',sans-serif;font-size:24px;letter-spacing:.14em;border:1px solid rgba(244,239,231,.45);border-radius:999px;padding:14px 28px}
+#s8 .caret{display:inline-block;width:6px;height:100px;background:var(--sage2);margin-left:10px;align-self:center}
+
+#flash{position:absolute;inset:0;background:var(--sage);visibility:hidden;opacity:0}
+/* hud */
+#hud{position:absolute;inset:0;pointer-events:none;mix-blend-mode:difference;color:#F4EFE7;font-size:13px;letter-spacing:.22em;text-transform:uppercase}
+#hud div{position:absolute}
+#hud .tl{left:48px;top:40px}#hud .tr{right:48px;top:40px;font-variant-numeric:tabular-nums}
+#hud .bl{left:48px;bottom:40px}#hud .br{right:48px;bottom:40px}
+#hud .mk{font-family:'Instrument Serif',serif;font-size:26px;letter-spacing:0;text-transform:none;margin-right:12px;vertical-align:-3px}
+#hud .rec{display:inline-block;width:8px;height:8px;border-radius:50%;background:#8DAA92;margin-right:10px;vertical-align:1px}
+#hud .prog{position:absolute;left:48px;right:48px;bottom:24px;height:1px;background:rgba(244,239,231,.18)}
+#hud .prog i{position:absolute;inset:0;background:#F4EFE7;transform-origin:left;transform:scaleX(0)}
+#load{position:absolute;inset:0;background:#0B1440}
+</style>
+<script src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/gsap.min.js"></script>
+<script type="importmap">
+{"imports":{
+  "three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js",
+  "three/addons/":"https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"
+}}
+</script>
+</head>
+<body>
+<div id="stage">
+  <canvas id="gl" width="1920" height="1080"></canvas>
+  <canvas id="grid" width="1920" height="1080"></canvas>
+
+  <svg id="chart" viewBox="0 0 1920 1080" xmlns="http://www.w3.org/2000/svg"></svg>
+
+  <div class="layer" id="s3">
+    <div class="mo ln" id="mo2">MOTION</div>
+    <div class="mo ln" id="mo1">MOTION</div>
+    <div class="mo fill" id="mo0">MOTION</div>
+    <div class="bar" id="mobar"></div>
+    <div class="tag" id="motag">(03) — Motion design <b>en mouvement</b></div>
+  </div>
+
+  <div class="layer" id="s4"><div class="cap" id="s4cap">Forme · Rythme · Répétition</div></div>
+  <div class="layer" id="s5"><div class="big-cap"><small>(05) — Matière</small>Du code <i>liquide.</i></div></div>
+  <div class="layer" id="s6"><div class="big-cap"><small>(06) — Volume</small>1 600 cubes, <i>une vague.</i></div></div>
+  <div class="layer" id="s7"><div class="big-cap"><small>(07) — Texture</small>Doux comme <i>une gelée.</i></div></div>
+
+  <div class="layer" id="s2">
+    <div class="word" id="atelier"></div>
+    <div class="sub"><span id="s2sub">Studio web <i>✦</i> Dunkerque</span></div>
+  </div>
+
+  <div class="layer" id="s8">
+    <div class="l1" id="l1"></div>
+    <div class="l2" id="l2"><span id="l2a">Atelier Yacine</span><i id="l2d">·</i><span class="u" id="l2b">atelieryacine.fr</span></div>
+  </div>
+
+  <div id="flash"></div>
+
+  <div id="hud">
+    <div class="tl"><span class="mk">A·y</span>Atelier Yacine — Motion reel</div>
+    <div class="tr"><span class="rec"></span><span id="tc">00:00:00:00</span></div>
+    <div class="bl" id="scn">01 — Data</div>
+    <div class="br">atelieryacine.fr</div>
+    <div class="prog"><i id="prog"></i></div>
+  </div>
+  <div id="load"></div>
+</div>
+
+<script type="module">
+import * as THREE from 'three';
+import { EffectComposer } from 'three/addons/postprocessing/EffectComposer.js';
+import { RenderPass } from 'three/addons/postprocessing/RenderPass.js';
+import { UnrealBloomPass } from 'three/addons/postprocessing/UnrealBloomPass.js';
+import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
+import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
+
+const W = 1920, H = 1080, DUR = 22;
+const qs = new URLSearchParams(location.search);
+const START = parseFloat(qs.get('t') || '0') || 0, FREEZE = qs.has('freeze'), CAPTURE = qs.has('capture');
+const SERIF = '"Instrument Serif", Georgia, serif', SANS = '"Work Sans", Arial, sans-serif';
+const $ = id => document.getElementById(id);
+const stage = $('stage');
+const fit = () => { const s = Math.min(innerWidth / W, innerHeight / H); stage.style.transform = `translate(-50%,-50%) scale(${s})`; };
+addEventListener('resize', fit); fit();
+const clamp = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x));
+const lerp = (a, b, x) => a + (b - a) * x;
+const eio = x => x < .5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2;
+
+/* ---------- ACES inverse so the navy background stays exactly #0B1440 after tone mapping ---------- */
+const rrt = v => (v * (v + 0.0245786) - 0.000090537) / (v * (0.983729 * v + 0.4329510) + 0.238081);
+function aces(c) {
+  const r = c[0] / .6, g = c[1] / .6, b = c[2] / .6;
+  const x = rrt(.59719 * r + .35458 * g + .04823 * b), y = rrt(.07600 * r + .90834 * g + .01566 * b), z = rrt(.02840 * r + .13383 * g + .83777 * b);
+  return [1.60475 * x - .53108 * y - .07367 * z, -.10208 * x + 1.10813 * y - .00605 * z, -.00327 * x - .07276 * y + 1.07602 * z];
+}
+function invACES(hex) {
+  const col = new THREE.Color(hex), tg = [col.r, col.g, col.b].map(v => Math.min(v, .97)), x = tg.slice();
+  for (let i = 0; i < 6000; i++) {
+    const f = aces(x); let e = 0;
+    for (let k = 0; k < 3; k++) { const d = tg[k] - f[k]; e += Math.abs(d); x[k] = Math.max(0, x[k] + d * (.5 + x[k] + 1.5 * x[k] * x[k])); }
+    if (e < 1e-7) break;
+  }
+  return new THREE.Color(x[0], x[1], x[2]);
+}
+
+/* =================================== THREE =================================== */
+const renderer = new THREE.WebGLRenderer({ canvas: $('gl'), antialias: false, powerPreference: 'high-performance' });
+renderer.setPixelRatio(1); renderer.setSize(W, H, false);
+renderer.toneMapping = THREE.ACESFilmicToneMapping; renderer.toneMappingExposure = 1;
+const scene = new THREE.Scene();
+scene.background = invACES('#0B1440');
+scene.environment = new THREE.PMREMGenerator(renderer).fromScene(new RoomEnvironment(), 0.04).texture;
+const camera = new THREE.PerspectiveCamera(35, W / H, .1, 300);
+const composer = new EffectComposer(renderer, new THREE.WebGLRenderTarget(W, H, { type: THREE.HalfFloatType, samples: 4 }));
+composer.setPixelRatio(1); composer.setSize(W, H);
+composer.addPass(new RenderPass(scene, camera));
+const bloom = new UnrealBloomPass(new THREE.Vector2(W, H), .55, .5, .9);
+composer.addPass(bloom);
+composer.addPass(new OutputPass());
+
+scene.add(new THREE.HemisphereLight(0xdfe8ff, 0x0B1440, .5));
+const key = new THREE.DirectionalLight(0xfff4e6, 2.2); key.position.set(5, 10, 6); scene.add(key);
+const pSage = new THREE.PointLight(0x8DAA92, 0, 0, 2); pSage.position.set(-4, 2, 3); scene.add(pSage);
+const pBlue = new THREE.PointLight(0x3a62ff, 0, 0, 2); pBlue.position.set(4, -1.5, 3); scene.add(pBlue);
+
+/* dust */
+{
+  const n = 900, pos = new Float32Array(n * 3);
+  for (let i = 0; i < n; i++) { pos[i * 3] = (Math.random() - .5) * 60; pos[i * 3 + 1] = (Math.random() - .5) * 40; pos[i * 3 + 2] = (Math.random() - .5) * 50; }
+  const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(pos, 3));
+  var dust = new THREE.Points(g, new THREE.PointsMaterial({ color: 0xF4EFE7, size: .05, transparent: true, opacity: .55, depthWrite: false }));
+  scene.add(dust);
+}
+
+/* noise-deformed material (blob & jelly) */
+const NOISE = `
+vec3 mod289(vec3 x){return x-floor(x*(1.0/289.0))*289.0;}
+vec4 mod289(vec4 x){return x-floor(x*(1.0/289.0))*289.0;}
+vec4 permute(vec4 x){return mod289(((x*34.0)+1.0)*x);}
+vec4 taylorInvSqrt(vec4 r){return 1.79284291400159-0.85373472095314*r;}
+float snoise(vec3 v){
+  const vec2 C=vec2(1.0/6.0,1.0/3.0); const vec4 D=vec4(0.0,0.5,1.0,2.0);
+  vec3 i=floor(v+dot(v,C.yyy)); vec3 x0=v-i+dot(i,C.xxx);
+  vec3 g=step(x0.yzx,x0.xyz); vec3 l=1.0-g; vec3 i1=min(g.xyz,l.zxy); vec3 i2=max(g.xyz,l.zxy);
+  vec3 x1=x0-i1+C.xxx; vec3 x2=x0-i2+C.yyy; vec3 x3=x0-D.yyy;
+  i=mod289(i);
+  vec4 p=permute(permute(permute(i.z+vec4(0.0,i1.z,i2.z,1.0))+i.y+vec4(0.0,i1.y,i2.y,1.0))+i.x+vec4(0.0,i1.x,i2.x,1.0));
+  float n_=0.142857142857; vec3 ns=n_*D.wyz-D.xzx;
+  vec4 j=p-49.0*floor(p*ns.z*ns.z);
+  vec4 x_=floor(j*ns.z); vec4 y_=floor(j-7.0*x_);
+  vec4 x=x_*ns.x+ns.yyyy; vec4 y=y_*ns.x+ns.yyyy; vec4 h=1.0-abs(x)-abs(y);
+  vec4 b0=vec4(x.xy,y.xy); vec4 b1=vec4(x.zw,y.zw);
+  vec4 s0=floor(b0)*2.0+1.0; vec4 s1=floor(b1)*2.0+1.0; vec4 sh=-step(h,vec4(0.0));
+  vec4 a0=b0.xzyw+s0.xzyw*sh.xxyy; vec4 a1=b1.xzyw+s1.xzyw*sh.zzww;
+  vec3 p0=vec3(a0.xy,h.x); vec3 p1=vec3(a0.zw,h.y); vec3 p2=vec3(a1.xy,h.z); vec3 p3=vec3(a1.zw,h.w);
+  vec4 norm=taylorInvSqrt(vec4(dot(p0,p0),dot(p1,p1),dot(p2,p2),dot(p3,p3)));
+  p0*=norm.x;p1*=norm.y;p2*=norm.z;p3*=norm.w;
+  vec4 m=max(0.6-vec4(dot(x0,x0),dot(x1,x1),dot(x2,x2),dot(x3,x3)),0.0); m=m*m;
+  return 42.0*dot(m*m,vec4(dot(p0,x0),dot(p1,x1),dot(p2,x2),dot(p3,x3)));
+}
+float nz(vec3 p){ return snoise(p*uFreq + vec3(0.0, uTime*.45, uTime*.25)) + .22*snoise(p*uFreq*2.2 - vec3(uTime*.35)); }
+vec3 dsp(vec3 p){ return p * (1.0 + uAmp * nz(normalize(p))); }
+`;
+function liquid(mat, u) {
+  mat.onBeforeCompile = sh => {
+    Object.assign(sh.uniforms, u);
+    sh.vertexShader = 'uniform float uTime; uniform float uAmp; uniform float uFreq;\nvarying float vNoise;\n' + NOISE + sh.vertexShader
+      .replace('#include <beginnormal_vertex>', `
+        vec3 nn = normalize(position);
+        vec3 tt = normalize(cross(nn, abs(nn.y) > .99 ? vec3(1.,0.,0.) : vec3(0.,1.,0.)));
+        vec3 bb = cross(nn, tt);
+        float RR = length(position);
+        vec3 dispPos = dsp(position);
+        vec3 q1 = dsp(normalize(position + tt*.012*RR)*RR);
+        vec3 q2 = dsp(normalize(position + bb*.012*RR)*RR);
+        vec3 objectNormal = normalize(cross(q1 - dispPos, q2 - dispPos));
+        vNoise = nz(nn);`)
+      .replace('#include <begin_vertex>', 'vec3 transformed = dispPos;');
+    sh.fragmentShader = 'uniform vec3 uColA; uniform vec3 uColB;\nvarying float vNoise;\n' + sh.fragmentShader
+      .replace('#include <color_fragment>', '#include <color_fragment>\n diffuseColor.rgb *= mix(uColA, uColB, smoothstep(-.55, .55, vNoise));');
+  };
+}
+
+/* 5 — blob */
+const uBlob = { uTime: { value: 0 }, uAmp: { value: .25 }, uFreq: { value: .8 }, uColA: { value: new THREE.Color('#8DAA92') }, uColB: { value: new THREE.Color('#2f4fd8') } };
+const blobMat = new THREE.MeshPhysicalMaterial({ color: 0xffffff, metalness: .15, roughness: .07, clearcoat: 1, clearcoatRoughness: .04, iridescence: .35, iridescenceIOR: 1.4, envMapIntensity: 1.3 });
+liquid(blobMat, uBlob);
+const blobGroup = new THREE.Group(); scene.add(blobGroup);
+const blob = new THREE.Mesh(new THREE.SphereGeometry(1.45, 220, 160), blobMat);
+blobGroup.add(blob);
+function textPlane(text, font, w, opts = {}) {
+  const cv = document.createElement('canvas'); cv.width = 4096; cv.height = 1024; const g = cv.getContext('2d');
+  g.font = font; g.textAlign = 'center'; g.textBaseline = 'middle';
+  if (opts.stroke) { g.lineWidth = opts.stroke; g.strokeStyle = '#fff'; g.lineJoin = 'round'; g.strokeText(text, 2048, 540); }
+  else { g.fillStyle = '#fff'; g.fillText(text, 2048, 540); }
+  const tex = new THREE.CanvasTexture(cv); tex.colorSpace = THREE.SRGBColorSpace; tex.anisotropy = renderer.capabilities.getMaxAnisotropy();
+  const m = new THREE.MeshBasicMaterial({ map: tex, color: invACES(opts.color || '#B4CDB8'), transparent: !opts.opaque, alphaTest: opts.opaque ? .5 : 0, depthWrite: !!opts.opaque, fog: false });
+  return new THREE.Mesh(new THREE.PlaneGeometry(w, w / 4), m);
+}
+let fluide, jellyBack;
+
+/* 6 — cube floor */
+const GN = 40, GC = GN * GN;
+const uFloor = { uMaxH: { value: 4.4 }, uNavy: { value: new THREE.Color('#0B1440') }, uSage: { value: new THREE.Color('#8DAA92') }, uCream: { value: new THREE.Color('#F4EFE7') } };
+const floorMat = new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: .45, metalness: .05, envMapIntensity: .35 });
+floorMat.onBeforeCompile = sh => {
+  Object.assign(sh.uniforms, uFloor);
+  sh.vertexShader = 'varying float vWY; varying float vUp;\n' + sh.vertexShader.replace('#include <begin_vertex>', `#include <begin_vertex>
+    vec4 wpp = modelMatrix * instanceMatrix * vec4(transformed, 1.0); vWY = wpp.y; vUp = normal.y;`);
+  sh.fragmentShader = 'uniform float uMaxH; uniform vec3 uNavy; uniform vec3 uSage; uniform vec3 uCream; varying float vWY; varying float vUp;\n' + sh.fragmentShader
+    .replace('#include <color_fragment>', `#include <color_fragment>
+      float hh = clamp(vWY / uMaxH, 0.0, 1.0);
+      vec3 cc = mix(uNavy, uSage, smoothstep(0.25, 0.72, hh));
+      cc = mix(cc, uCream, smoothstep(0.8, 0.98, hh));
+      cc *= mix(.45, .85, step(0.5, vUp));
+      diffuseColor.rgb = cc;`);
+};
+const boxGeo = new THREE.BoxGeometry(.9, 1, .9); boxGeo.translate(0, .5, 0);
+const floor = new THREE.InstancedMesh(boxGeo, floorMat, GC); floor.frustumCulled = false;
+floor.instanceMatrix.setUsage(THREE.DynamicDrawUsage);
+const floorGroup = new THREE.Group(); floorGroup.add(floor); scene.add(floorGroup);
+const FD = new Float32Array(GC);
+for (let i = 0; i < GC; i++) { const x = i % GN - (GN - 1) / 2, z = Math.floor(i / GN) - (GN - 1) / 2; FD[i] = Math.hypot(x, z); }
+
+/* 7 — jelly */
+const uJelly = { uTime: { value: 0 }, uAmp: { value: .12 }, uFreq: { value: .8 }, uColA: { value: new THREE.Color('#ffffff') }, uColB: { value: new THREE.Color('#ffffff') } };
+const jellyMat = new THREE.MeshPhysicalMaterial({ color: 0xB4CDB8, transmission: 1, thickness: 1.6, roughness: .06, ior: 1.36, metalness: 0, clearcoat: 1, clearcoatRoughness: .05, attenuationColor: new THREE.Color('#B4CDB8'), attenuationDistance: 3.5, emissive: new THREE.Color('#1d3a2a'), emissiveIntensity: .6, iridescence: .25, envMapIntensity: 1.1, specularIntensity: 1 });
+liquid(jellyMat, uJelly);
+const jellyGroup = new THREE.Group(); scene.add(jellyGroup);
+const jelly = new THREE.Mesh(new THREE.SphereGeometry(1.5, 200, 150), jellyMat);
+jellyGroup.add(jelly);
+const beads = [];
+{
+  const mats = [new THREE.MeshStandardMaterial({ color: 0x8DAA92, roughness: .3 }), new THREE.MeshStandardMaterial({ color: 0xF4EFE7, roughness: .35 }), new THREE.MeshStandardMaterial({ color: 0x2f4fd8, roughness: .25, metalness: .3 })];
+  for (let i = 0; i < 9; i++) { const b = new THREE.Mesh(new THREE.SphereGeometry(.16 + (i % 3) * .07, 32, 24), mats[i % 3]); b.userData = { a: i / 9 * Math.PI * 2, r: 2.6 + (i % 2) * .7, y: (i % 3 - 1) * .8 }; jellyGroup.add(b); beads.push(b); }
+}
+
+/* =================================== 2D: chart =================================== */
+const svg = $('chart'), NS = 'http://www.w3.org/2000/svg';
+const el = (tag, attrs, parent = svg) => { const e = document.createElementNS(NS, tag); for (const k in attrs) e.setAttribute(k, attrs[k]); parent.appendChild(e); return e; };
+const X0 = 400, X1 = 1520, Y0 = 820, Y1 = 300;
+const defs = el('defs', {});
+const lg = el('linearGradient', { id: 'ag', x1: 0, y1: 0, x2: 0, y2: 1 }, defs);
+el('stop', { offset: '0', 'stop-color': '#8DAA92', 'stop-opacity': '.42' }, lg); el('stop', { offset: '1', 'stop-color': '#8DAA92', 'stop-opacity': '0' }, lg);
+const cp = el('clipPath', { id: 'cp' }, defs); const clipR = el('rect', { x: X0, y: 0, width: 0, height: 1080 }, cp);
+const gf = el('filter', { id: 'glow', x: '-50%', y: '-50%', width: '200%', height: '200%' }, defs);
+el('feGaussianBlur', { stdDeviation: 6, result: 'b' }, gf); const fm = el('feMerge', {}, gf); el('feMergeNode', { in: 'b' }, fm); el('feMergeNode', { in: 'SourceGraphic' }, fm);
+const chartG = el('g', { id: 'chartG', opacity: 0 });
+const title = el('g', { opacity: 0 }, chartG);
+el('text', { x: X0, y: 214, 'font-size': 15, 'letter-spacing': '5', opacity: .7 }, title).textContent = '(01) — CROISSANCE · VISITES / MOIS';
+const tt = el('text', { x: X0 - 4, y: 268, 'font-size': 58, style: `font-family:${SERIF}` }, title); tt.textContent = 'Un site qui travaille pour vous.';
+const gridLines = [];
+for (let k = 1; k <= 4; k++) gridLines.push(el('line', { x1: X0, x2: X1, y1: Y0 - k * 130, y2: Y0 - k * 130, stroke: '#F4EFE7', 'stroke-opacity': .1, 'stroke-width': 1, 'stroke-dasharray': '1120', 'stroke-dashoffset': '1120' }, chartG));
+const ax = el('path', { d: `M${X0} ${Y0} H${X1 + 30}`, stroke: '#F4EFE7', 'stroke-width': 1.6, fill: 'none', 'stroke-dasharray': '1150', 'stroke-dashoffset': '1150' }, chartG);
+const ay = el('path', { d: `M${X0} ${Y0} V${Y1 - 40}`, stroke: '#F4EFE7', 'stroke-width': 1.6, fill: 'none', 'stroke-dasharray': '560', 'stroke-dashoffset': '560' }, chartG);
+const ylab = [], xlab = [];
+['0', '1k', '2k', '3k', '4k'].forEach((s, k) => { const e = el('text', { x: X0 - 22, y: Y0 - k * 130 + 5, 'font-size': 14, 'text-anchor': 'end', opacity: 0, 'letter-spacing': '2' }, chartG); e.textContent = s; ylab.push(e); });
+const MONTHS = ['JAN', 'FÉV', 'MAR', 'AVR', 'MAI', 'JUN', 'JUL', 'AOÛ', 'SEP', 'OCT', 'NOV', 'DÉC'];
+const VALS = [.06, .1, .08, .16, .21, .18, .3, .38, .35, .55, .7, .93];
+const pts = VALS.map((v, i) => [X0 + 40 + i * (X1 - X0 - 80) / 11, Y0 - v * 520]);
+MONTHS.forEach((m, i) => { const e = el('text', { x: pts[i][0], y: Y0 + 40, 'font-size': 13, 'text-anchor': 'middle', opacity: 0, 'letter-spacing': '2' }, chartG); e.textContent = m; xlab.push(e); el('line', { x1: pts[i][0], x2: pts[i][0], y1: Y0, y2: Y0 + 8, stroke: '#F4EFE7', 'stroke-opacity': .5 }, chartG); });
+let d = `M${pts[0][0]} ${pts[0][1]}`;
+for (let i = 0; i < pts.length - 1; i++) {
+  const p0 = pts[Math.max(0, i - 1)], p1 = pts[i], p2 = pts[i + 1], p3 = pts[Math.min(pts.length - 1, i + 2)];
+  d += ` C${p1[0] + (p2[0] - p0[0]) / 6} ${p1[1] + (p2[1] - p0[1]) / 6} ${p2[0] - (p3[0] - p1[0]) / 6} ${p2[1] - (p3[1] - p1[1]) / 6} ${p2[0]} ${p2[1]}`;
+}
+el('path', { d: d + ` L${pts[11][0]} ${Y0} L${pts[0][0]} ${Y0} Z`, fill: 'url(#ag)', 'clip-path': 'url(#cp)' }, chartG);
+const curve = el('path', { d, stroke: '#B4CDB8', 'stroke-width': 4, fill: 'none', 'stroke-linecap': 'round', filter: 'url(#glow)' }, chartG);
+const CL = curve.getTotalLength(); curve.setAttribute('stroke-dasharray', CL); curve.setAttribute('stroke-dashoffset', CL);
+const dots = pts.map(p => el('circle', { cx: p[0], cy: p[1], r: 4, fill: '#0B1440', stroke: '#B4CDB8', 'stroke-width': 2, opacity: 0 }, chartG));
+const guideV = el('line', { stroke: '#8DAA92', 'stroke-dasharray': '4 6', 'stroke-opacity': .7 }, chartG);
+const halo = el('circle', { r: 24, fill: 'none', stroke: '#8DAA92', 'stroke-width': 1.5 }, chartG);
+const head = el('circle', { r: 9, fill: '#F4EFE7', filter: 'url(#glow)' }, chartG);
+const tag = el('g', { opacity: 0 }, chartG);
+el('rect', { x: -86, y: -92, width: 172, height: 56, rx: 28, fill: '#8DAA92' }, tag);
+const tagT = el('text', { x: 0, y: -55, 'font-size': 26, 'text-anchor': 'middle', 'font-weight': 600, style: 'fill:#0B1440' }, tag); tagT.textContent = '+ 312 %';
+el('path', { d: 'M-8 -37 L0 -27 L8 -37 Z', fill: '#8DAA92' }, tag);
+
+/* =================================== 2D: grid =================================== */
+const gctx = $('grid').getContext('2d');
+const GX = 24, GY = 14, SX = 72, SY = 70, OX = (W - (GX - 1) * SX) / 2, OY = (H - (GY - 1) * SY) / 2;
+const NV = 72, SQ = [], TR = [], ST = [];
+for (let k = 0; k < NV; k++) {
+  const a = k / NV * Math.PI * 2 - Math.PI / 2, c = Math.cos(a), s = Math.sin(a);
+  SQ.push(1 / Math.max(Math.abs(c), Math.abs(s)) * .78);
+  const a2 = ((a + Math.PI / 2) % (Math.PI * 2 / 3) + Math.PI * 2 / 3) % (Math.PI * 2 / 3) - Math.PI / 3;
+  TR.push(.5 / Math.cos(a2) * 1.25);
+  ST.push(1 / Math.pow(Math.pow(Math.abs(c), .5) + Math.pow(Math.abs(s), .5), 2) * 1.12);
+}
+const COL_CREAM = [244, 239, 231], COL_SAGE = [180, 205, 184];
+function drawGrid(t) {
+  gctx.clearRect(0, 0, W, H);
+  if (P.gridOn <= 0 || P.gridOut >= 1) return;
+  const m = P.morph, maxD = Math.hypot(GX / 2, GY / 2);
+  for (let j = 0; j < GY; j++) for (let i = 0; i < GX; i++) {
+    const x = OX + i * SX, y = OY + j * SY, dx = i - (GX - 1) / 2, dy = j - (GY - 1) / 2, dd = Math.hypot(dx, dy) / maxD;
+    const appear = clamp(P.gridOn * 1.7 - dd * .7), gone = clamp(P.gridOut * 1.7 - (1 - dd) * .7);
+    const wave = .5 + .5 * Math.sin(dd * 9 - t * 5.2 + dx * .15);
+    const sc = (11 + 17 * wave) * eio(appear) * (1 - eio(gone));
+    if (sc < .3) continue;
+    const rot = wave * .9 * (m > .5 ? 1 : .6) + (m > 1.5 ? t * .8 : 0);
+    const k1 = clamp(m), k2 = clamp(m - 1);
+    const cr = Math.round(lerp(COL_CREAM[0], COL_SAGE[0], wave * wave)), cg = Math.round(lerp(COL_CREAM[1], COL_SAGE[1], wave * wave)), cb = Math.round(lerp(COL_CREAM[2], COL_SAGE[2], wave * wave));
+    gctx.fillStyle = `rgb(${cr},${cg},${cb})`;
+    gctx.beginPath();
+    for (let k = 0; k < NV; k++) {
+      const r = lerp(lerp(SQ[k], TR[k], k1), ST[k], k2) * sc, a = k / NV * Math.PI * 2 - Math.PI / 2 + rot;
+      const px = x + Math.cos(a) * r, py = y + Math.sin(a) * r;
+      k ? gctx.lineTo(px, py) : gctx.moveTo(px, py);
+    }
+    gctx.closePath(); gctx.fill();
+  }
+}
+
+/* =================================== text builders =================================== */
+'ATELIER'.split('').forEach(c => { const m = document.createElement('span'); m.className = 'm'; const s = document.createElement('span'); s.textContent = c; m.appendChild(s); $('atelier').appendChild(m); });
+['CHAQUE', 'PIXEL', 'EST', 'DU', 'CODE.'].forEach((w, i) => { const m = document.createElement('span'); m.className = 'm'; const s = document.createElement('span'); s.textContent = w; if (i === 4) s.className = 'c'; m.appendChild(s); $('l1').appendChild(m); });
+{ const c = document.createElement('span'); c.className = 'caret'; c.id = 'caret'; $('l1').appendChild(c); }
+
+/* =================================== GSAP master timeline =================================== */
+const P = { axes: 0, grid: 0, curve: 0, labels: 0, gridOn: 0, morph: 0, gridOut: 0, blob: 0, blobAmp: .18, fluide: 0, blobOut: 0, rise: 0, floorOut: 0, jelly: 0, jellyOut: 0 };
+const tl = gsap.timeline({ paused: true, defaults: { immediateRender: false, ease: 'power3.out' } });
+const show = (sel, a, b) => { tl.fromTo(sel, { autoAlpha: 0 }, { autoAlpha: 1, duration: .01 }, a); tl.fromTo(sel, { autoAlpha: 1 }, { autoAlpha: 0, duration: .01 }, b); };
+
+// 1 — chart (0 → 3.2)
+tl.fromTo('#chartG', { attr: { opacity: 0 } }, { attr: { opacity: 1 }, duration: .2, ease: 'none' }, 0.05);
+tl.fromTo(title, { attr: { opacity: 0 }, y: 20 }, { attr: { opacity: 1 }, y: 0, duration: .7 }, .25);
+tl.fromTo(ax, { attr: { 'stroke-dashoffset': 1150 } }, { attr: { 'stroke-dashoffset': 0 }, duration: .7, ease: 'power3.inOut' }, .1);
+tl.fromTo(ay, { attr: { 'stroke-dashoffset': 560 } }, { attr: { 'stroke-dashoffset': 0 }, duration: .6, ease: 'power3.inOut' }, .15);
+tl.fromTo(gridLines, { attr: { 'stroke-dashoffset': 1120 } }, { attr: { 'stroke-dashoffset': 0 }, duration: .7, stagger: .06, ease: 'power2.inOut' }, .3);
+tl.fromTo(ylab, { attr: { opacity: 0 }, x: -10 }, { attr: { opacity: .6 }, x: 0, duration: .4, stagger: .05 }, .45);
+tl.fromTo(xlab, { attr: { opacity: 0 }, y: 10 }, { attr: { opacity: .6 }, y: 0, duration: .4, stagger: .03 }, .55);
+tl.fromTo(P, { curve: 0 }, { curve: 1, duration: 1.75, ease: 'power2.inOut' }, .65);
+tl.fromTo(tag, { attr: { opacity: 0 }, scale: .3, transformOrigin: '50% 100%' }, { attr: { opacity: 1 }, scale: 1, duration: .45, ease: 'back.out(2.5)' }, 2.3);
+tl.fromTo('#chartG', { scale: 1, transformOrigin: `${pts[11][0]}px ${pts[11][1]}px` }, { scale: 3.2, duration: .55, ease: 'power4.in' }, 2.7);
+tl.fromTo('#chartG', { attr: { opacity: 1 } }, { attr: { opacity: 0 }, duration: .15, ease: 'none' }, 3.1);
+
+// 2 — flash sage → cream, ATELIER (3.2 → 5.6)
+tl.fromTo('#flash', { autoAlpha: 0 }, { autoAlpha: 1, duration: .05, ease: 'none' }, 3.18);
+show('#s2', 3.23, 5.62);
+tl.fromTo('#flash', { autoAlpha: 1 }, { autoAlpha: 0, duration: .35, ease: 'power2.out' }, 3.28);
+tl.fromTo('#atelier .m span', { yPercent: 115, rotation: 6 }, { yPercent: 0, rotation: 0, duration: .65, stagger: .085, ease: 'expo.out' }, 3.42);
+tl.fromTo('#s2sub', { yPercent: 110 }, { yPercent: 0, duration: .6, ease: 'expo.out' }, 4.2);
+tl.fromTo('#atelier', { letterSpacing: '-0.02em' }, { letterSpacing: '0.02em', duration: 1.3, ease: 'power1.inOut' }, 3.9);
+tl.fromTo('#atelier .m span', { yPercent: 0 }, { yPercent: -115, duration: .35, stagger: .035, ease: 'power3.in' }, 5.08);
+tl.fromTo('#s2sub', { yPercent: 0 }, { yPercent: -110, duration: .3, ease: 'power3.in' }, 5.1);
+tl.fromTo('#s2', { clipPath: 'inset(0% 0% 0% 0%)' }, { clipPath: 'inset(0% 0% 100% 0%)', duration: .32, ease: 'power4.inOut' }, 5.3);
+
+// 3 — MOTION (5.6 → 8.0)
+show('#s3', 5.55, 8.0);
+['#mo0', '#mo1', '#mo2'].forEach((id, i) => {
+  const dl = i * .07, op = [1, .55, .28][i];
+  tl.fromTo(id, { x: 1300, rotationY: -62, z: -500, opacity: 0 }, { x: -120 - i * 70, rotationY: 16, z: -i * 60, opacity: op, duration: 1.25, ease: 'expo.out' }, 5.6 + dl);
+  tl.fromTo(id, { x: -120 - i * 70, rotationY: 16 }, { x: -340 - i * 110, rotationY: 24, duration: .95, ease: 'none' }, 6.85 + dl);
+  tl.fromTo(id, { x: -340 - i * 110, rotationY: 24, opacity: op, z: -i * 60 }, { x: -2100, rotationY: 70, z: -200, opacity: 0, duration: .32, ease: 'power3.in' }, 7.68 - dl);
+});
+tl.fromTo('#mobar', { scaleX: 0 }, { scaleX: 1, duration: .9, ease: 'expo.inOut' }, 5.7);
+tl.fromTo('#mobar', { x: 0 }, { x: 1920, duration: .35, ease: 'power3.in' }, 7.6);
+tl.fromTo('#motag', { opacity: 0, y: 14 }, { opacity: 1, y: 0, duration: .5 }, 6.0);
+tl.fromTo('#motag', { opacity: 1 }, { opacity: 0, duration: .2 }, 7.7);
+
+// 4 — grid (8.0 → 11.4)
+tl.fromTo(P, { gridOn: 0 }, { gridOn: 1, duration: .75, ease: 'power2.out' }, 8.0);
+tl.fromTo(P, { morph: 0 }, { morph: 1, duration: .45, ease: 'back.inOut(1.6)' }, 9.05);
+tl.fromTo(P, { morph: 1 }, { morph: 2, duration: .5, ease: 'back.inOut(1.6)' }, 10.0);
+tl.fromTo(P, { gridOut: 0 }, { gridOut: 1, duration: .38, ease: 'power3.in' }, 11.0);
+show('#s4', 8.0, 11.4);
+tl.fromTo('#s4cap', { opacity: 0, y: 14 }, { opacity: 1, y: 0, duration: .5 }, 8.4);
+tl.fromTo('#s4cap', { opacity: 1 }, { opacity: 0, duration: .2 }, 11.0);
+
+// 5 — blob (11.4 → 14.6)
+tl.fromTo(P, { blob: 0 }, { blob: 1, duration: 1.1, ease: 'elastic.out(1,.45)' }, 11.4);
+tl.fromTo(P, { blobAmp: .05 }, { blobAmp: .27, duration: 1.4, ease: 'power2.inOut' }, 11.6);
+tl.fromTo(P, { blobAmp: .27 }, { blobAmp: .16, duration: 1.0, ease: 'power2.inOut' }, 13.1);
+tl.fromTo(P, { fluide: 0 }, { fluide: 1, duration: .8, ease: 'expo.out' }, 11.5);
+tl.fromTo(P, { blobOut: 0 }, { blobOut: 1, duration: .32, ease: 'power3.in' }, 14.28);
+show('#s5', 11.4, 14.6);
+tl.fromTo('#s5 .big-cap', { opacity: 0, y: 30 }, { opacity: 1, y: 0, duration: .7 }, 11.9);
+tl.fromTo('#s5 .big-cap', { opacity: 1 }, { opacity: 0, duration: .2 }, 14.25);
+
+// 6 — floor (14.6 → 17.8)
+tl.fromTo(P, { rise: 0 }, { rise: 1, duration: 1.7, ease: 'power2.out' }, 14.6);
+tl.fromTo(P, { floorOut: 0 }, { floorOut: 1, duration: .35, ease: 'power3.in' }, 17.45);
+show('#s6', 14.6, 17.8);
+tl.fromTo('#s6 .big-cap', { opacity: 0, y: 30 }, { opacity: 1, y: 0, duration: .7 }, 15.1);
+tl.fromTo('#s6 .big-cap', { opacity: 1 }, { opacity: 0, duration: .2 }, 17.4);
+tl.fromTo('#flash', { autoAlpha: 0 }, { autoAlpha: .9, duration: .06, ease: 'none' }, 17.74);
+tl.fromTo('#flash', { autoAlpha: .9 }, { autoAlpha: 0, duration: .35, ease: 'power2.out' }, 17.82);
+
+// 7 — jelly (17.8 → 19.8)
+tl.fromTo(P, { jelly: 0 }, { jelly: 1, duration: 1.0, ease: 'elastic.out(1,.4)' }, 17.8);
+tl.fromTo(P, { jellyOut: 0 }, { jellyOut: 1, duration: .3, ease: 'power3.in' }, 19.5);
+show('#s7', 17.8, 19.8);
+tl.fromTo('#s7 .big-cap', { opacity: 0, y: 30 }, { opacity: 1, y: 0, duration: .6 }, 18.1);
+tl.fromTo('#s7 .big-cap', { opacity: 1 }, { opacity: 0, duration: .2 }, 19.45);
+
+// 8 — end (19.8 → 22)
+show('#s8', 19.8, 21.98);
+tl.fromTo('#l1 .m span', { yPercent: 115 }, { yPercent: 0, duration: .55, stagger: .1, ease: 'expo.out' }, 19.88);
+tl.fromTo('#caret', { opacity: 0 }, { opacity: 1, duration: .01 }, 20.4);
+[20.75, 21.15, 21.55].forEach(x => { tl.fromTo('#caret', { opacity: 1 }, { opacity: 0, duration: .01 }, x); tl.fromTo('#caret', { opacity: 0 }, { opacity: 1, duration: .01 }, x + .2); });
+tl.fromTo(['#l2a', '#l2d', '#l2b'], { opacity: 0, y: 26 }, { opacity: 1, y: 0, duration: .6, stagger: .12, ease: 'expo.out' }, 20.75);
+tl.fromTo('#s8', { opacity: 1 }, { opacity: 0, duration: .3, ease: 'power2.in' }, 21.65);
+tl.fromTo('#s8', { scale: 1 }, { scale: 1.04, duration: 2.2, ease: 'none' }, 19.8);
+tl.set({}, {}, DUR);
+
+/* =================================== per-frame =================================== */
+const SCN = ['01 — Data', '02 — Atelier', '03 — Motion', '04 — Grille', '05 — Fluide', '06 — Volume', '07 — Gelée', '08 — Code'];
+const CUTS = [0, 3.2, 5.6, 8.0, 11.4, 14.6, 17.8, 19.8];
+const _m = new THREE.Matrix4(), _p = new THREE.Vector3(), _q = new THREE.Quaternion(), _s = new THREE.Vector3();
+let lastScn = -1;
+function update(t) {
+  // chart head
+  if (t < 3.3) {
+    const L = CL * P.curve, pt = curve.getPointAtLength(L);
+    curve.setAttribute('stroke-dashoffset', CL - L);
+    clipR.setAttribute('width', Math.max(0, pt.x - X0));
+    head.setAttribute('cx', pt.x); head.setAttribute('cy', pt.y);
+    halo.setAttribute('cx', pt.x); halo.setAttribute('cy', pt.y);
+    const pulse = (t * 1.6) % 1; halo.setAttribute('r', 10 + pulse * 26); halo.setAttribute('stroke-opacity', (1 - pulse) * .9 * (P.curve > 0 ? 1 : 0));
+    head.setAttribute('opacity', P.curve > 0 ? 1 : 0);
+    guideV.setAttribute('x1', pt.x); guideV.setAttribute('x2', pt.x); guideV.setAttribute('y1', pt.y + 14); guideV.setAttribute('y2', Y0); guideV.setAttribute('opacity', P.curve > 0 ? 1 : 0);
+    dots.forEach((c, i) => c.setAttribute('opacity', pts[i][0] <= pt.x + 1 ? 1 : 0));
+    tag.setAttribute('transform', `translate(${pts[11][0]} ${pts[11][1]})`);
+  }
+  drawGrid(t);
+
+  // 3D
+  const inBlob = t >= 11.35 && t < 14.65, inFloor = t >= 14.55 && t < 17.85, inJelly = t >= 17.75 && t < 19.85;
+  blobGroup.visible = inBlob; floorGroup.visible = inFloor; jellyGroup.visible = inJelly;
+  if (fluide) fluide.visible = inBlob; if (jellyBack) jellyBack.visible = inJelly;
+  let bs = .55, lit = 0;
+  dust.rotation.y = t * .02; dust.position.y = Math.sin(t * .3) * .5;
+  camera.fov = 35;
+  if (inBlob) {
+    const s = Math.max(1e-3, P.blob * (1 - P.blobOut));
+    blob.scale.set(s, s * (1 + Math.sin(t * 3.1) * .04), s);
+    blob.rotation.set(t * .21, t * .37, 0);
+    uBlob.uTime.value = t; uBlob.uAmp.value = P.blobAmp;
+    blobGroup.position.set(1.2, 0, 0);
+    if (fluide) { fluide.material.opacity = P.fluide * (1 - P.blobOut); fluide.position.set(lerp(3, .6, P.fluide) - (t - 11.4) * .25, 0, -3.2); }
+    const k = t - 11.4;
+    camera.position.set(Math.sin(k * .25) * 1.2 + .6, Math.sin(k * .3) * .3, lerp(8.6, 7.2, eio(clamp(k / 3.2))));
+    camera.lookAt(.8, 0, 0);
+    lit = 1; bs = .7;
+  } else if (inFloor) {
+    const k = clamp((t - 14.6) / 3.2), e = eio(k);
+    const R = P.rise * 34, out = P.floorOut;
+    for (let i = 0; i < GC; i++) {
+      const dd = FD[i], loc = clamp((R - dd) / 5);
+      const h = .12 + loc * (2.2 + 2.0 * Math.sin(dd * .55 - t * 2.8)) * (1 - out * .97);
+      _p.set(i % GN - (GN - 1) / 2, 0, Math.floor(i / GN) - (GN - 1) / 2);
+      _s.set(1, Math.max(.05, h), 1);
+      _m.compose(_p, _q, _s); floor.setMatrixAt(i, _m);
+    }
+    floor.instanceMatrix.needsUpdate = true;
+    floorGroup.position.y = -out * 3;
+    const ang = lerp(-.35, 1.25, k), rad = lerp(4, 29, e), hy = lerp(50, 21, e);
+    camera.position.set(Math.cos(ang) * rad, hy, Math.sin(ang) * rad);
+    camera.lookAt(0, 0, 0);
+    camera.fov = 42;
+    bs = .42;
+  } else if (inJelly) {
+    const s = Math.max(1e-3, P.jelly * (1 - P.jellyOut)), w = Math.sin(t * 5.5) * .06 * P.jelly;
+    jelly.scale.set(s * (1 + w), s * (1 - w), s * (1 + w * .5));
+    jelly.position.y = Math.sin(t * 1.6) * .18;
+    jelly.rotation.set(t * .3, t * .25, 0);
+    uJelly.uTime.value = t * .8; uJelly.uAmp.value = .1 + .05 * Math.sin(t * 2);
+    beads.forEach((b, i) => { const u = b.userData, a = u.a + t * .5; b.position.set(Math.cos(a) * u.r, u.y + Math.sin(t + i) * .2, Math.sin(a) * u.r - 1.2); b.scale.setScalar(s); });
+    if (jellyBack) { jellyBack.position.set(4 - (t - 17.8) * 2.6, 0, -3.6); }
+    camera.position.set(Math.sin((t - 17.8) * .3) * .8, .2, 7.4); camera.lookAt(0, 0, 0);
+    lit = .7; bs = .5;
+  } else {
+    camera.position.set(0, 0, 10); camera.lookAt(0, 0, 0);
+  }
+  camera.updateProjectionMatrix();
+  pSage.intensity = 45 * lit; pBlue.intensity = 55 * lit;
+  key.intensity = inFloor ? 1.0 : 2.0;
+  scene.environmentIntensity = inFloor ? .6 : 1;
+  bloom.threshold = inFloor ? 1.3 : inJelly ? 1.3 : .9;
+  bloom.strength = bs;
+
+  // hud
+  const f = Math.floor(t * 60), sec = Math.floor(t);
+  $('tc').textContent = `00:00:${String(sec).padStart(2, '0')}:${String(f % 60).padStart(2, '0')}`;
+  $('prog').style.transform = `scaleX(${(t / DUR).toFixed(4)})`;
+  let sc = 0; while (sc < 7 && t >= CUTS[sc + 1]) sc++;
+  if (sc !== lastScn) { lastScn = sc; $('scn').textContent = SCN[sc]; }
+}
+
+/* =================================== boot =================================== */
+let t0 = 0, last = 0;
+function frame(now) {
+  if (!t0) { t0 = now; last = now; }
+  const t = FREEZE ? START : (START + (now - t0) / 1000) % DUR;
+  tl.seek(t, false);
+  update(t);
+  composer.render((now - last) / 1000); last = now;
+}
+(async () => {
+  try {
+    await Promise.race([Promise.all([`400 80px ${SERIF}`, `italic 400 80px ${SERIF}`, `400 20px ${SANS}`, `500 20px ${SANS}`, `800 80px ${SANS}`, `900 80px ${SANS}`].map(f => document.fonts.load(f))), new Promise(r => setTimeout(r, 3500))]);
+  } catch (e) {}
+  fluide = textPlane('FLUIDE', `900 760px ${SANS}`, 17, { stroke: 7, color: '#B4CDB8' }); scene.add(fluide);
+  jellyBack = textPlane('ATELIER YACINE', `400 620px ${SERIF}`, 26, { opaque: true, color: '#8DAA92' }); scene.add(jellyBack);
+  // warm up shaders
+  [12, 15.5, 18.5, 0].forEach(x => { tl.seek(x, false); update(x); composer.render(0); });
+  $('load').remove();
+  if (CAPTURE) {
+    window.__frame = (t) => { tl.seek(t, false); update(t); composer.render(1 / 60); return true; };
+    window.__ready = true;
+  } else renderer.setAnimationLoop(frame);
+})();
+</script>
+</body>
+</html>
