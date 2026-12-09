@@ -8,7 +8,7 @@ Pages 3D et vidéos d'Atelier Yacine (création de sites pour commerçants et ar
 | `motion/` | Motion reel 22 s (Three.js + GSAP) |
 | `montre/` | Montre squelette (20 s) |
 | `site/` | Site vitrine 3D immersif, piloté par une timeline de 24,4 s (`window.setTime(t)`) |
-| `reel/` | Reel Instagram 1080×1920 : `reel.html` (iMac filmé au téléphone), `reel.mp4`, `cover.jpg` |
+| `reel/` | Reel Instagram 1080×1920 : `reel.html` (MacBook 3D filmé au téléphone), `reel.mp4`, `cover.jpg` ; ancienne version iMac : `reel-imac.*`, `cover-imac.jpg` |
 | `captures/` | Captures 1440×900 des sites montrés dans le carrousel |
 
 ## Refaire la vidéo du Reel

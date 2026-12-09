@@ -29,6 +29,7 @@ async function open() {
   const browser = await chromium.launch({ args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] });
   const page = await browser.newPage({ viewport: { width: 1080, height: 1920 }, deviceScaleFactor: 1 });
   page.on('pageerror', e => console.error('pageerror:', e.message));
+  page.on('console', m => { if (m.type() === 'error') console.error('console:', m.text().slice(0, 200)); });
   await page.goto(`http://127.0.0.1:${srv.address().port}/reel/reel.html?capture`, { waitUntil: 'load' });
   await page.evaluate(() => window.__ready);
   const frame = async t => {

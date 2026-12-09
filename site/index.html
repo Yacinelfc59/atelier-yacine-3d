@@ -135,7 +135,7 @@ const fx = new ShaderPass(FX);
 composer.addPass(fx);
 
 function resize() {
-  W = CAPTURE ? 1920 : innerWidth; H = CAPTURE ? 1080 : innerHeight;
+  W = CAPTURE ? (+Q.get('w') || 1920) : innerWidth; H = CAPTURE ? (+Q.get('h') || 1080) : innerHeight;
   PR = CAPTURE ? 1 : Math.min(devicePixelRatio || 1, 1.5);
   renderer.setPixelRatio(PR); renderer.setSize(W, H);
   composer.setPixelRatio(PR); composer.setSize(W, H);

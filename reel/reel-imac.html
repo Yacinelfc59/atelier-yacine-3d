@@ -1,0 +1,234 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>Atelier Yacine — Reel (1080×1920)</title>
+<style>
+@font-face{font-family:'Barlow Condensed';src:url(fonts/barlow-condensed-700.woff2) format('woff2');font-weight:700;font-display:block}
+@font-face{font-family:'Barlow Condensed';src:url(fonts/barlow-condensed-600.woff2) format('woff2');font-weight:600;font-display:block}
+html,body{margin:0;width:1080px;height:1920px;overflow:hidden;background:#000}
+#frame{position:absolute;left:0;top:0;width:1080px;height:1920px;overflow:hidden;background:#030307}
+#world{position:absolute;left:0;top:0;width:1080px;height:1920px;transform-origin:540px 900px;will-change:transform}
+canvas.full{position:absolute;left:0;top:0;width:1080px;height:1920px}
+.glow{position:absolute;mix-blend-mode:screen;will-change:transform}
+#stage{position:absolute;left:0;top:0;width:1080px;height:1920px;perspective:1500px;perspective-origin:470px 1180px}
+#imac{position:absolute;left:-425px;top:290px;width:2000px;height:1300px;transform-style:preserve-3d;transform-origin:1000px 650px;
+  transform:rotateY(13deg) rotateX(4.5deg) scale(.545)}
+#body{position:absolute;left:0;top:0;width:2000px;height:1300px;border-radius:38px;overflow:hidden;
+  background:#08090d;box-shadow:0 0 0 3px #1c1d22, 0 0 0 5px #3a3c43}
+#screen{position:absolute;left:40px;top:40px;width:1920px;height:1080px;overflow:hidden;background:#000;border-radius:6px}
+#screen iframe{position:absolute;left:0;top:0;width:1920px;height:1080px;border:0;display:block}
+#glare{position:absolute;left:40px;top:40px;width:1920px;height:1080px;pointer-events:none;
+  background:linear-gradient(118deg,rgba(255,255,255,.075) 0%,rgba(255,255,255,.02) 26%,rgba(255,255,255,0) 40%,rgba(255,255,255,0) 72%,rgba(255,255,255,.03) 100%)}
+#chin{position:absolute;left:0;top:1160px;width:2000px;height:140px;
+  background:linear-gradient(180deg,#3b3e46 0%,#2a2c32 45%,#1d1e23 100%)}
+#neck{position:absolute;left:730px;top:1296px;width:540px;height:350px;transform-origin:50% 0;transform:translateZ(-70px) rotateX(-10deg);
+  background:linear-gradient(90deg,#17181c 0%,#34363d 30%,#2b2d33 70%,#121316 100%);border-radius:0 0 10px 10px}
+#foot{position:absolute;left:680px;top:1628px;width:640px;height:64px;transform:translateZ(40px);border-radius:14px;
+  background:linear-gradient(180deg,#43454d 0%,#202126 60%,#0d0d10 100%)}
+#headline{position:absolute;left:-200px;top:-468px;width:2400px;text-align:center;color:#fff;
+  font:700 214px/.93 'Barlow Condensed',sans-serif;letter-spacing:.005em;text-transform:uppercase;
+  text-shadow:0 6px 30px rgba(0,0,0,.45)}
+#mono{position:absolute;left:885px;top:-725px;width:230px;height:230px;transform-style:preserve-3d}
+#mono svg{position:absolute;inset:0;width:230px;height:230px;overflow:visible}
+#sig{position:absolute;left:96px;top:1010px;display:flex;align-items:center;gap:22px;color:#fff;opacity:0;
+  font:600 50px/1 'Barlow Condensed',sans-serif;letter-spacing:.14em;text-shadow:0 2px 14px rgba(0,0,0,.6)}
+#sig svg{width:62px;height:62px;filter:drop-shadow(0 2px 10px rgba(0,0,0,.5))}
+#kbd{position:absolute;left:-60px;top:1590px;width:1200px;height:420px;transform-origin:50% 0;will-change:transform}
+#grain{opacity:.075;mix-blend-mode:overlay}
+#vig{position:absolute;inset:0;background:radial-gradient(ellipse 80% 62% at 50% 46%,rgba(0,0,0,0) 55%,rgba(0,0,0,.55) 100%)}
+#end{position:absolute;inset:0;opacity:0;background:#000}
+#endlogo{position:absolute;left:0;top:0;width:1080px;height:1920px;opacity:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:42px}
+#endlogo svg{width:250px;height:250px}
+#endlogo div{color:#fff;font:600 66px/1 'Barlow Condensed',sans-serif;letter-spacing:.15em;padding-left:.15em}
+</style>
+</head>
+<body>
+<div id="frame">
+  <div id="world">
+    <canvas id="room" class="full" width="1080" height="1920"></canvas>
+    <canvas id="gWall" class="glow" width="96" height="54"></canvas>
+    <canvas id="gDesk" class="glow" width="96" height="54"></canvas>
+    <div id="stage">
+      <div id="imac">
+        <div id="mono"></div>
+        <div id="headline">Et si ton site<br>ressemblait à&nbsp;ça&nbsp;?</div>
+        <div id="neck"></div>
+        <div id="foot"></div>
+        <div id="body">
+          <div id="screen"><iframe id="site" src="../site/index.html?capture" scrolling="no"></iframe></div>
+          <div id="glare"></div>
+          <div id="chin"></div>
+        </div>
+        <div id="sig">
+          <svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.7"><rect x="2.6" y="2.6" width="18.8" height="18.8" rx="5.4"/><circle cx="12" cy="12" r="4.3"/><circle cx="17.35" cy="6.65" r="1.05" fill="#fff" stroke="none"/></svg>
+          <span>@ATELIER.YACINE</span>
+        </div>
+      </div>
+    </div>
+    <canvas id="gHal" class="glow" width="96" height="54"></canvas>
+    <canvas id="kbd" width="1200" height="420"></canvas>
+  </div>
+  <canvas id="grain" class="full" width="540" height="960"></canvas>
+  <div id="vig"></div>
+  <div id="end"></div>
+  <div id="endlogo">
+    <svg viewBox="0 0 24 24" fill="none">
+      <defs><linearGradient id="ig" x1="0" y1="1" x2="1" y2="0"><stop offset="0" stop-color="#F58529"/><stop offset=".5" stop-color="#DD2A7B"/><stop offset="1" stop-color="#8134AF"/></linearGradient></defs>
+      <rect x="2.4" y="2.4" width="19.2" height="19.2" rx="5.6" stroke="url(#ig)" stroke-width="2"/>
+      <circle cx="12" cy="12" r="4.4" stroke="url(#ig)" stroke-width="2"/>
+      <circle cx="17.5" cy="6.5" r="1.25" fill="url(#ig)"/>
+    </svg>
+    <div>@ATELIER.YACINE</div>
+  </div>
+</div>
+
+<script>
+/* ============================================================
+   Reel Atelier Yacine — 1080×1920, 24,4 s.
+   window.setTime(t) : rend l'image exacte de l'instant t
+   (fait aussi avancer le site dans l'iframe).
+   ============================================================ */
+const DUR = 24.4;
+const clamp = (x, a = 0, b = 1) => x < a ? a : x > b ? b : x;
+const sm = (t, a, b) => { const x = clamp((t - a) / (b - a)); return x * x * (3 - 2 * x); };
+const $ = id => document.getElementById(id);
+
+/* ---------- monogramme AY corail (3 couches = épaisseur) ---------- */
+const AY_PATH = 'M-36 36 L-15.8 -36 L4.3 36 M-28 7.2 L-3.6 7.2 M10 -36 L23 0 L36 -36 M23 0 L23 36';
+const monoSVG = (op, w) => `<svg viewBox="-70 -70 140 140"><g fill="none" stroke="#E8735A" stroke-opacity="${op}" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round">
+  <circle r="62"/><circle class="dash" r="56.5" stroke-width="${w * .45}" stroke-dasharray="1.2 6.2"/><path d="${AY_PATH}"/></g></svg>`;
+const mono = $('mono');
+mono.innerHTML = [-6, -3, 0, 3, 6].map((z, i) => `<div style="position:absolute;inset:0;transform:translateZ(${z}px)">${monoSVG(i === 4 ? 1 : .35, i === 4 ? 2.4 : 2.0)}</div>`).join('');
+mono.lastElementChild.style.filter = 'drop-shadow(0 0 6px rgba(232,115,90,.55))';
+
+/* ---------- pièce sombre (statique) ---------- */
+(function drawRoom() {
+  const c = $('room').getContext('2d');
+  let g = c.createLinearGradient(0, 0, 0, 1920);
+  g.addColorStop(0, '#020205'); g.addColorStop(.45, '#05060c'); g.addColorStop(.7, '#07070d'); g.addColorStop(.72, '#0b0b12'); g.addColorStop(1, '#040406');
+  c.fillStyle = g; c.fillRect(0, 0, 1080, 1920);
+  // lumière de l'écran sur le mur
+  g = c.createRadialGradient(560, 900, 60, 560, 900, 980);
+  g.addColorStop(0, 'rgba(70,60,170,.22)'); g.addColorStop(.5, 'rgba(30,30,90,.08)'); g.addColorStop(1, 'rgba(0,0,0,0)');
+  c.fillStyle = g; c.fillRect(0, 0, 1080, 1920);
+  // bord du bureau
+  g = c.createLinearGradient(0, 1370, 0, 1420);
+  g.addColorStop(0, 'rgba(255,255,255,0)'); g.addColorStop(.5, 'rgba(140,140,200,.05)'); g.addColorStop(1, 'rgba(255,255,255,0)');
+  c.fillStyle = g; c.fillRect(0, 1370, 1080, 50);
+  // bureau (plateau sombre, léger reflet)
+  g = c.createLinearGradient(0, 1395, 0, 1920);
+  g.addColorStop(0, '#0d0d15'); g.addColorStop(.4, '#08080c'); g.addColorStop(1, '#030304');
+  c.fillStyle = g; c.fillRect(0, 1395, 1080, 525);
+})();
+
+/* ---------- clavier beige rétroéclairé, flou ---------- */
+(function drawKeyboard() {
+  const W = 1200, H = 420, cv = $('kbd'), c = cv.getContext('2d');
+  const off = document.createElement('canvas'); off.width = W; off.height = H; const o = off.getContext('2d');
+  const rows = 6, y0 = 70, y1 = 400, cx = 600;
+  const rowY = r => y0 + (y1 - y0) * Math.pow(r / rows, 1.18);
+  const halfW = y => 360 + (y - y0) / (y1 - y0) * 190;
+  // coque
+  o.fillStyle = '#8a7c66';
+  o.beginPath(); o.moveTo(cx - halfW(y0) - 26, y0 - 26); o.lineTo(cx + halfW(y0) + 26, y0 - 26); o.lineTo(cx + halfW(y1) + 34, y1 + 30); o.lineTo(cx - halfW(y1) - 34, y1 + 30); o.closePath(); o.fill();
+  const counts = [15, 14, 14, 13, 12, 9];
+  for (let r = 0; r < rows; r++) {
+    const ya = rowY(r), yb = rowY(r + 1), hw = halfW((ya + yb) / 2), n = counts[r], kw = (hw * 2) / n;
+    // rétroéclairage chaud entre les touches
+    o.fillStyle = 'rgba(255,176,96,.55)'; o.fillRect(cx - hw, ya, hw * 2, yb - ya);
+    let x = cx - hw;
+    for (let k = 0; k < n; k++) {
+      let w = kw; if (r === 5 && k === 4) w = kw * 3.2; if (r === 5 && k > 4 && x + w > cx + hw) break;
+      const g = (yb - ya) * .14;
+      const kg = o.createLinearGradient(0, ya, 0, yb); kg.addColorStop(0, '#efe4cb'); kg.addColorStop(1, '#c9b998');
+      o.fillStyle = kg; o.beginPath(); o.roundRect(x + g * .55, ya + g * .45, w - g * 1.1, yb - ya - g, 9); o.fill();
+      x += w;
+    }
+  }
+  // reflet bleuté de l'écran sur le haut du clavier
+  const rg = o.createLinearGradient(0, y0, 0, y1); rg.addColorStop(0, 'rgba(110,90,255,.35)'); rg.addColorStop(.6, 'rgba(110,90,255,0)');
+  o.globalCompositeOperation = 'source-atop'; o.fillStyle = rg; o.fillRect(0, 0, W, H); o.globalCompositeOperation = 'source-over';
+  c.filter = 'blur(9px) brightness(.56) saturate(.9)'; c.drawImage(off, 0, 0); c.filter = 'none';
+})();
+$('kbd').style.transform = 'rotateZ(-3.5deg)';
+
+/* ---------- lumière de l'écran (couleur moyenne de l'image du site) ---------- */
+const amb = document.createElement('canvas'); amb.width = 96; amb.height = 54;
+const ambC = amb.getContext('2d', { willReadFrequently: false });
+const glows = ['gWall', 'gDesk', 'gHal'].map(id => { const c = $(id); return { c, x: c.getContext('2d') }; });
+const masks = [[.5, .45, .5], [.5, .1, .75], [.5, .5, .62]].map(([mx, my, r]) => {
+  const m = document.createElement('canvas'); m.width = 96; m.height = 54; const x = m.getContext('2d');
+  x.setTransform(1, 0, 0, 54 / 96, 0, 0);
+  const g = x.createRadialGradient(mx * 96, my * 96, 0, mx * 96, my * 96, r * 96);
+  g.addColorStop(0, 'rgba(0,0,0,1)'); g.addColorStop(.45, 'rgba(0,0,0,.6)'); g.addColorStop(1, 'rgba(0,0,0,0)');
+  x.fillStyle = g; x.fillRect(0, 0, 96, 96); return m;
+});
+function placeGlow(id, l, t, w, h, op, tf = '') { const s = $(id).style; s.left = l + 'px'; s.top = t + 'px'; s.width = w + 'px'; s.height = h + 'px'; s.opacity = op; s.transform = tf; }
+placeGlow('gWall', -620, 250, 2300, 1450, .7);
+placeGlow('gDesk', -300, 1380, 1700, 560, .55, 'scaleY(-1)');
+placeGlow('gHal', -60, 520, 1200, 800, .2);
+let siteWin = null, siteCanvas = null;
+function updateAmbient() {
+  if (!siteCanvas) return;
+  ambC.clearRect(0, 0, 96, 54);
+  ambC.drawImage(siteCanvas, 0, 0, 96, 54);
+  glows.forEach(({ x }, i) => { x.clearRect(0, 0, 96, 54); x.filter = i === 2 ? 'blur(4px)' : 'blur(7px)'; x.drawImage(amb, 0, 0); x.filter = 'none';
+    x.globalCompositeOperation = 'destination-in'; x.drawImage(masks[i], 0, 0); x.globalCompositeOperation = 'source-over'; });
+}
+
+/* ---------- grain (déterministe) ---------- */
+const gC = $('grain').getContext('2d'), gImg = gC.createImageData(540, 960);
+function grain(frame) {
+  let s = (frame * 2654435761) >>> 0; const d = gImg.data;
+  for (let i = 0; i < d.length; i += 4) { s ^= s << 13; s >>>= 0; s ^= s >>> 17; s ^= s << 5; s >>>= 0; const v = s & 255; d[i] = d[i + 1] = d[i + 2] = v; d[i + 3] = 255; }
+  gC.putImageData(gImg, 0, 0);
+}
+
+/* ---------- caméra à la main ---------- */
+function handheld(t) {
+  const dx = 3 * (.55 * Math.sin(t * 1.21 + .3) + .3 * Math.sin(t * 2.37 + 1.1) + .15 * Math.sin(t * 4.1 + 2.0));
+  const dy = 3 * (.55 * Math.sin(t * 1.03 + 2.1) + .3 * Math.sin(t * 2.71 + .4) + .15 * Math.sin(t * 3.7 + 1.3));
+  const dr = .3 * (.6 * Math.sin(t * .83 + .7) + .4 * Math.sin(t * 1.9 + 2.6));
+  const z = 1 + .06 * (t / DUR);
+  $('world').style.transform = `translate(${dx.toFixed(2)}px,${dy.toFixed(2)}px) rotate(${dr.toFixed(3)}deg) scale(${z.toFixed(4)})`;
+}
+
+window.setTime = function (t) {
+  t = clamp(t, 0, DUR);
+  if (siteWin && siteWin.setTime) siteWin.setTime(t);
+  updateAmbient();
+  handheld(t);
+  // monogramme : rotation lente, toujours lisible
+  const a = -13 + 38 * Math.sin(t * 2 * Math.PI / 12);
+  mono.style.transform = `rotateY(${a.toFixed(2)}deg)`;
+  mono.querySelectorAll('.dash').forEach(d => d.setAttribute('transform', `rotate(${(t * 9).toFixed(2)})`));
+  // signature à partir de 6 s
+  $('sig').style.opacity = sm(t, 6.0, 6.5) * (1 - sm(t, 22.7, 23.0));
+  // fin : tout s'assombrit, il reste le logo Instagram
+  $('end').style.opacity = sm(t, 22.9, 23.35) * .985;
+  const e = sm(t, 23.15, 23.6);
+  $('endlogo').style.opacity = e;
+  $('endlogo').style.transform = `scale(${(.94 + .06 * e).toFixed(4)})`;
+  grain(Math.round(t * 30));
+};
+
+window.__ready = (async () => {
+  await Promise.all([document.fonts.load('700 100px "Barlow Condensed"'), document.fonts.load('600 50px "Barlow Condensed"')]);
+  const fr = $('site');
+  await new Promise(r => { if (fr.contentWindow && fr.contentWindow.document.readyState === 'complete') r(); else fr.addEventListener('load', r, { once: true }); });
+  siteWin = fr.contentWindow;
+  while (!siteWin.__ready) await new Promise(r => setTimeout(r, 50));
+  await siteWin.__ready;
+  siteCanvas = siteWin.document.getElementById('gl');
+  window.setTime(0);
+  return true;
+})();
+
+/* lecture auto si ouvert sans ?capture */
+if (!location.search.includes('capture')) {
+  window.__ready.then(() => { const t0 = performance.now(); const loop = () => { window.setTime(((performance.now() - t0) / 1000) % DUR); requestAnimationFrame(loop); }; loop(); });
+}
+</script>
+</body>
+</html>
