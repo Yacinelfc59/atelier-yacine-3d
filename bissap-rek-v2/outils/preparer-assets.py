@@ -32,6 +32,7 @@ PHOTOS = {
     "rayon-frais": (0, 600, None, None),           # haut du réfrigérateur, flou
     # Bouteille de 33 cl en salle : sous la mention et le nom du café (non validés).
     "bouteille-cafe": (0, 640, None, None),
+    "coms-a-la-maison": (0, 300, None, 1515),      # mention Instagram en haut, adresse et texte en bas
 }
 
 

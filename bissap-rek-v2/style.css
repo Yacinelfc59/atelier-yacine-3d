@@ -495,11 +495,29 @@ svg.gravure--moyenne .g-h { stroke-width: .6; }
 .pros__grille { display: grid; gap: 3rem; }
 .pros__texte .bouton { margin-top: 2rem; }
 .pros__photo { max-width: 560px; }
-.pros__galerie { display: grid; grid-template-columns: 1fr 1fr; gap: 1.1rem; align-items: start; margin-top: 3.2rem; }
-.pros__galerie .tirage { padding: 7px 7px 0; }
-.pros__galerie .tirage figcaption { font-size: .95rem; padding: .55rem .2rem .6rem; }
-.pros__galerie .tirage:nth-child(2) { margin-top: 1.8rem; }
 .atouts { list-style: none; display: grid; gap: 2.6rem; margin-top: 4rem; }
+
+/* Points de vente */
+.depots { margin-top: 5rem; }
+.depots .titre { font-size: clamp(2rem, 1.4rem + 2.4vw, 3rem); }
+.depots__intro { margin-top: .9rem; font-style: italic; color: var(--texte-2); }
+.depots__registre { --papier: var(--creme); background: var(--creme); max-width: 880px; margin: 2.2rem auto 0; padding: 1.4rem 1.3rem; }
+.depots__liste { list-style: none; display: grid; }
+.depot { padding: 1.2rem .3rem; text-align: center; }
+.depot + .depot { border-top: 1px dotted var(--filet); }
+.depot__nom { margin: 0; font-family: var(--f-titre); font-weight: 600; font-size: 1.55rem; line-height: 1.2; color: var(--bordeaux); }
+.depot__genre { margin: .15rem 0 0; font-style: italic; color: var(--texte-2); }
+.depot__adresse { margin-top: .3rem; font-family: var(--f-sc); font-weight: 600; font-size: .92rem; letter-spacing: .14em; color: var(--encre); font-variant-numeric: lining-nums; }
+.depot__liens { margin-top: .5rem; }
+.depot__liens a { color: var(--bordeaux); text-decoration-color: var(--or); text-underline-offset: .22em; }
+.depot__liens a:hover { color: var(--hibiscus); }
+.depots__galerie { display: grid; grid-template-columns: 1fr 1fr; gap: 1.1rem; align-items: start; margin-top: 2.8rem; }
+.depots__galerie .tirage { padding: 7px 7px 0; }
+.depots__galerie .tirage figcaption { font-size: .95rem; padding: .55rem .2rem .6rem; }
+.depots__galerie .tirage:nth-child(2) { margin-top: 1.8rem; }
+.depots__galerie .tirage:nth-child(3) { grid-column: 1 / -1; width: 62%; justify-self: center; margin-top: .6rem; }
+.menu__note--depots { margin-top: .4rem; }
+.menu__note--depots a { color: var(--bordeaux); text-decoration-color: var(--or); text-underline-offset: .2em; }
 .atouts li { text-align: center; }
 .atouts h3 { margin-top: 1rem; font-family: var(--f-titre); font-weight: 600; font-size: 1.45rem; line-height: 1.2; color: var(--bordeaux); }
 .atouts p { margin-top: .45rem; font-size: 1.07rem; max-width: 22em; margin-inline: auto; }
@@ -744,6 +762,13 @@ svg.gravure--moyenne .g-h { stroke-width: .6; }
    Tablette
    ========================================================================== */
 @media (min-width: 600px) {
+  .depots__liste { grid-template-columns: 1fr 1fr; }
+  .depot + .depot { border-top: 0; }
+  .depot:nth-child(n+3) { border-top: 1px dotted var(--filet); }
+  .depot:nth-child(even) { border-left: 1px dotted var(--filet); }
+  .depots__galerie { grid-template-columns: repeat(3, 1fr); gap: 2rem; max-width: 1000px; margin-inline: auto; }
+  .depots__galerie .tirage:nth-child(2) { margin-top: 2.4rem; }
+  .depots__galerie .tirage:nth-child(3) { grid-column: auto; width: auto; justify-self: stretch; margin-top: 0; }
   .entete-site__reserver { display: inline-flex; }
   .actions { flex-direction: row; flex-wrap: wrap; justify-content: center; }
   .avis__liste { grid-auto-columns: 62%; }
@@ -845,9 +870,9 @@ svg.gravure--moyenne .g-h { stroke-width: .6; }
   .note:nth-child(2) { rotate: .5deg; margin-top: 1.6rem; }
   .note:nth-child(3) { rotate: .3deg; }
   .note:nth-child(4) { rotate: -.4deg; margin-top: 1.6rem; }
-  .pros__galerie { max-width: 820px; margin: 5rem auto 0; gap: 3rem; }
-  .pros__galerie .tirage { padding: 10px 10px 0; }
-  .pros__galerie .tirage:nth-child(2) { margin-top: 3rem; }
+  .depots { margin-top: 7rem; }
+  .depots__registre { padding: 2.2rem 2.6rem; }
+  .depots__galerie .tirage { padding: 10px 10px 0; }
   .avis__pastilles { display: none; }
 
   .cercle__grille { display: grid; grid-template-columns: 1.1fr .9fr; gap: 6rem; align-items: center; }
