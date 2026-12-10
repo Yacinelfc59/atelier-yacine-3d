@@ -215,6 +215,11 @@ p.a-reprendre { margin-top: 1.2rem; }
   font-size: 1.02rem; line-height: 1.35; color: var(--texte-2);
   text-align: center; padding: .75rem .4rem .8rem;
 }
+.tirage video {
+  display: block; width: 100%; height: auto; background: var(--encre);
+  filter: sepia(.08) contrast(1.04);
+  box-shadow: 0 0 0 4px var(--creme), 0 0 0 5px var(--or);
+}
 .tirage--penche-droite { rotate: 1deg; }
 .tirage--penche-gauche { rotate: -1deg; }
 
@@ -516,15 +521,23 @@ svg.gravure--moyenne .g-h { stroke-width: .6; }
 .depots__galerie .tirage figcaption { font-size: .95rem; padding: .55rem .2rem .6rem; }
 .depots__galerie .tirage:nth-child(2) { margin-top: 1.8rem; }
 .depots__galerie .tirage:nth-child(3) { grid-column: 1 / -1; width: 62%; justify-self: center; margin-top: .6rem; }
+/* Événements */
+.evenements { margin-top: 5.5rem; }
+.evenements .titre { font-size: clamp(2rem, 1.4rem + 2.4vw, 3rem); }
+.evenements__intro { margin: .9rem auto 0; max-width: 34em; font-style: italic; color: var(--texte-2); }
+.evenements__intro a { color: var(--bordeaux); text-decoration-color: var(--or); text-underline-offset: .2em; white-space: nowrap; }
+.evenements__intro a:hover { color: var(--hibiscus); }
+.evenements__planche { display: grid; grid-template-columns: 1fr 1fr; gap: 1.6rem 1.1rem; align-items: start; margin-top: 2.6rem; }
+.evenements__planche .tirage { padding: 7px 7px 0; }
+.evenements__planche .tirage figcaption { font-size: .95rem; padding: .55rem .2rem .6rem; }
+.evenements__video { grid-column: 1 / -1; width: min(100%, 300px); justify-self: center; }
+.evenements__planche .tirage:nth-child(3) { margin-top: 1.8rem; }
+.evenements__kakemono { grid-column: 1 / -1; width: 62%; justify-self: center; }
 .menu__note--depots { margin-top: .4rem; }
 .menu__note--depots a { color: var(--bordeaux); text-decoration-color: var(--or); text-underline-offset: .2em; }
 .atouts li { text-align: center; }
 .atouts h3 { margin-top: 1rem; font-family: var(--f-titre); font-weight: 600; font-size: 1.45rem; line-height: 1.2; color: var(--bordeaux); }
 .atouts p { margin-top: .45rem; font-size: 1.07rem; max-width: 22em; margin-inline: auto; }
-.pros__conferences {
-  margin-top: 3.2rem; text-align: center;
-  font-family: var(--f-titre); font-style: italic; font-weight: 500; font-size: 1.25rem; line-height: 1.45; color: var(--encre);
-}
 
 /* ==========================================================================
    VIII — Avis
@@ -769,6 +782,10 @@ svg.gravure--moyenne .g-h { stroke-width: .6; }
   .depots__galerie { grid-template-columns: repeat(3, 1fr); gap: 2rem; max-width: 1000px; margin-inline: auto; }
   .depots__galerie .tirage:nth-child(2) { margin-top: 2.4rem; }
   .depots__galerie .tirage:nth-child(3) { grid-column: auto; width: auto; justify-self: stretch; margin-top: 0; }
+  .evenements__planche { gap: 2.4rem 2rem; max-width: 700px; margin-inline: auto; }
+  .evenements__video, .evenements__kakemono { grid-column: auto; width: auto; justify-self: stretch; }
+  .evenements__planche .tirage:nth-child(3) { margin-top: 0; }
+  .evenements__planche .tirage:nth-child(even) { margin-top: 2.4rem; }
   .entete-site__reserver { display: inline-flex; }
   .actions { flex-direction: row; flex-wrap: wrap; justify-content: center; }
   .avis__liste { grid-auto-columns: 62%; }
@@ -873,6 +890,9 @@ svg.gravure--moyenne .g-h { stroke-width: .6; }
   .depots { margin-top: 7rem; }
   .depots__registre { padding: 2.2rem 2.6rem; }
   .depots__galerie .tirage { padding: 10px 10px 0; }
+  .evenements { margin-top: 7rem; }
+  .evenements__planche { grid-template-columns: repeat(4, 1fr); gap: 2rem; max-width: 1120px; }
+  .evenements__planche .tirage { padding: 10px 10px 0; }
   .avis__pastilles { display: none; }
 
   .cercle__grille { display: grid; grid-template-columns: 1.1fr .9fr; gap: 6rem; align-items: center; }

@@ -33,6 +33,10 @@ PHOTOS = {
     # Bouteille de 33 cl en salle : sous la mention et le nom du café (non validés).
     "bouteille-cafe": (0, 640, None, None),
     "coms-a-la-maison": (0, 300, None, 1515),      # mention Instagram en haut, adresse et texte en bas
+    # Événements : captures de stories, sans barre d'état ni textes ajoutés.
+    "salon-saint-eloi": (360, 280, 1100, 1100),    # l'affiche du salon, centrée
+    "kakemono": (150, 250, 1010, 1285),             # kakémono, coupé avant les pastilles du bas
+    "concours-pitch": (0, 150, None, 1430),        # au-dessus de « Concours de pitch »
 }
 
 
