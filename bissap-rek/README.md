@@ -7,8 +7,9 @@ Aucune compilation : les fichiers sont servis tels quels.
 
 1. Ouvrir `bissap-rek-site.zip` (il contient `index.html`, `style.css`, `main.js`, `assets/web/` et `vendor/`).
 2. Sur https://app.netlify.com/drop, glisser le **dossier décompressé**.
-3. Une fois l'adresse définitive connue, remplacer dans `index.html` la ligne `og:image` par l'adresse complète
-   (ex. `https://bissap-rek.netlify.app/assets/web/apercu.jpg`) pour que l'aperçu s'affiche bien sur WhatsApp et Instagram.
+3. L'adresse actuelle est https://bissaprek.netlify.app (déjà écrite dans `index.html` pour l'aperçu de partage :
+   lignes `og:url`, `og:image` et `canonical`). Si le site change d'adresse (nom de domaine), modifier ces trois lignes.
+4. Pour une mise à jour : Netlify → Déploiements → glisser le nouveau dossier (ou le zip) dans la zone de dépôt.
 
 ## Changer un prix
 
