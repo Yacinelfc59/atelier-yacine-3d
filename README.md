@@ -20,4 +20,4 @@ node reel/render.js stills 1,4,7,11,16,19 /tmp/controle   # 6 images de contrôl
 node reel/render.js video reel/reel.mp4                    # vidéo complète (732 images, 30 i/s)
 ```
 
-Les captures `captures/novara.jpg` et `captures/bougie.jpg` sont lues automatiquement si elles existent ; sinon la carte affiche un dégradé avec le nom du projet.
+Les captures `captures/novara.jpg` et `captures/bougie.jpg` viennent de captures d'écran de téléphone : l'écran du site est recadré (barres du téléphone enlevées) et posé au centre d'une image 1440×900, sur un fond flou de la même capture. Si une capture manque, la carte affiche un dégradé avec le nom du projet.
