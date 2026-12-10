@@ -24,9 +24,14 @@ PHOTOS = {
     "cartes-dentelle": None,
     "coffret-3x1l": (90, 910, None, None),         # autocollant prix + bord de l'ancienne affiche
     "coffret-3x500": (0, 574, None, None),         # autocollant prix
-    # Détail d'atelier : bas de l'étiquette, carte de visite et calices séchés,
-    # sans l'affiche des anciens tarifs.
-    "bouteille-1l": (0, 1520, None, None),
+    # Bouteille 1 L entière : sous l'autocollant prix, coupée avant les pastilles
+    # de prix de l'ancienne affiche (Pack Événement à 21 €).
+    "bouteille-1l": (0, 590, 875, 1895),
+    "bouteille-50cl": (0, 565, None, 2215),        # sous l'autocollant prix, sans la barre d'état
+    "caisse-33cl": (28, 280, None, 1000),          # bande sombre du bord et texte de la story
+    "rayon-frais": (0, 600, None, None),           # haut du réfrigérateur, flou
+    # Bouteille de 33 cl en salle : sous la mention et le nom du café (non validés).
+    "bouteille-cafe": (0, 640, None, None),
 }
 
 
