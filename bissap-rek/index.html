@@ -1,0 +1,329 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Bissap Rek — Bissap fait maison à Dunkerque</title>
+<meta name="description" content="Bissap Rek : boisson fraîche aux fleurs d'hibiscus, faite maison à Dunkerque. Packs Duo, Sportif, Événement et bouteilles à l'unité. Commande sur WhatsApp, livraison sur le Dunkerquois.">
+<meta name="theme-color" content="#0D0606">
+<link rel="icon" type="image/png" href="assets/web/favicon.png">
+<link rel="apple-touch-icon" href="assets/web/apple-touch-icon.png">
+<meta property="og:type" content="website">
+<meta property="og:locale" content="fr_FR">
+<meta property="og:title" content="Bissap Rek — Le bonheur avec un grand B">
+<meta property="og:description" content="Bissap fait maison à Dunkerque. Fleurs d'hibiscus, sans caféine, sans conservateurs. Commande sur WhatsApp.">
+<meta property="og:image" content="assets/web/apercu.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="preload" href="vendor/fonts/pinyon-script.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="vendor/fonts/anton.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="vendor/fonts/cormorant-garamond-500.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="vendor/lenis/lenis.css">
+<link rel="stylesheet" href="style.css">
+<script type="importmap">
+{ "imports": { "three": "./vendor/three/three.module.min.js", "three/addons/": "./vendor/three/addons/" } }
+</script>
+<noscript><style>.scene{position:relative!important;visibility:visible!important;opacity:1!important}#stage{height:auto!important}#loader{display:none!important}</style></noscript>
+</head>
+<body>
+
+<!-- Écran de chargement : un B doré qui se remplit de bissap -->
+<div id="loader" role="status" aria-label="Chargement">
+  <svg class="loader-b" viewBox="0 0 200 240" aria-hidden="true">
+    <defs>
+      <linearGradient id="g-gold" x1="0" y1="0" x2="1" y2="1">
+        <stop offset="0" stop-color="#8a6a24"/><stop offset=".35" stop-color="#E8CF8A"/>
+        <stop offset=".55" stop-color="#C9A24A"/><stop offset=".8" stop-color="#fff1c9"/><stop offset="1" stop-color="#8a6a24"/>
+      </linearGradient>
+      <clipPath id="clip-b"><text x="100" y="200" text-anchor="middle" font-family="Cormorant Garamond, serif" font-weight="700" font-size="250">B</text></clipPath>
+    </defs>
+    <g clip-path="url(#clip-b)">
+      <rect width="200" height="240" fill="#1d0a0a"/>
+      <g class="loader-liquid" transform="translate(0 240)">
+        <path d="M-200 30 Q-175 18 -150 30 T-100 30 T-50 30 T0 30 T50 30 T100 30 T150 30 T200 30 T250 30 T300 30 T350 30 T400 30 V400 H-200 Z" fill="#A3161A"/>
+        <path d="M-200 38 Q-175 28 -150 38 T-100 38 T-50 38 T0 38 T50 38 T100 38 T150 38 T200 38 T250 38 T300 38 T350 38 T400 38 V400 H-200 Z" fill="#5E0F12" opacity=".55"/>
+      </g>
+    </g>
+    <text x="100" y="200" text-anchor="middle" font-family="Cormorant Garamond, serif" font-weight="700" font-size="250" fill="none" stroke="url(#g-gold)" stroke-width="2.2">B</text>
+  </svg>
+  <p class="loader-pct"><span>0</span>&nbsp;%</p>
+  <p class="loader-name">Bissap Rek</p>
+</div>
+
+<div class="grain" aria-hidden="true"></div>
+<div class="vignette" aria-hidden="true"></div>
+<div id="cursor" aria-hidden="true"><span></span></div>
+
+<header class="topbar">
+  <a class="brand" href="#accueil" data-goto="accueil" aria-label="Bissap Rek, retour à l'accueil">
+    <span class="brand-badge"><img data-asset="logo" data-eager data-sizes="48px" alt="" width="40" height="49"></span>
+    <span class="brand-name">Bissap Rek</span>
+  </a>
+  <nav class="chapters" aria-label="Chapitres">
+    <a href="#accueil" data-goto="accueil"><b>I</b><span>Accueil</span></a>
+    <a href="#histoire" data-goto="histoire"><b>II</b><span>L'histoire</span></a>
+    <a href="#filet" data-goto="filet"><b>III</b><span>Le filet</span></a>
+    <a href="#packs" data-goto="packs"><b>IV</b><span>Les packs</span></a>
+    <a href="#verse" data-goto="verse"><b>V</b><span>Verse ton bissap</span></a>
+    <a href="#soif" data-goto="soif"><b>VI</b><span>T'as soif&nbsp;?</span></a>
+    <a href="#dedans" data-goto="dedans"><b>VII</b><span>Dedans</span></a>
+    <a href="#commander" data-goto="commander"><b>VIII</b><span>Commander</span></a>
+  </nav>
+  <div class="top-actions">
+    <button class="icon-btn" id="sound-toggle" type="button" aria-pressed="false" aria-label="Activer le son">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path class="spk" d="M4 9h4l5-4v14l-5-4H4z"/><path class="wave" d="M16.5 8.5a5 5 0 0 1 0 7M19 6a8.5 8.5 0 0 1 0 12"/><path class="mute" d="M16 9l5 6M21 9l-5 6"/></svg>
+      <span class="icon-label">Son</span>
+    </button>
+    <a class="cart-btn" href="#commander" data-goto="commander" aria-label="Voir ma commande">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 3h6v3l1.5 2.5V20a1 1 0 0 1-1 1h-7a1 1 0 0 1-1-1V8.5L9 6z"/><path d="M8 12h8M8 16h8"/></svg>
+      <span class="cart-count" data-cart-count>0</span>
+    </a>
+  </div>
+</header>
+
+<!-- Transitions entre les scènes -->
+<div id="transitions" aria-hidden="true">
+  <div class="curtain curtain-l"><i class="valance"></i></div>
+  <div class="curtain curtain-r"><i class="valance"></i></div>
+  <div class="flood">
+    <svg class="flood-wave flood-wave-top" viewBox="0 0 1200 60" preserveAspectRatio="none"><path d="M0 60V30C100 5 200 5 300 30S500 55 600 30 800 5 900 30 1100 55 1200 30V60Z"/></svg>
+    <div class="flood-body"><i></i><i></i><i></i><i></i><i></i><i></i></div>
+    <svg class="flood-wave flood-wave-bot" viewBox="0 0 1200 60" preserveAspectRatio="none"><path d="M0 0V30C100 55 200 55 300 30S500 5 600 30 800 55 900 30 1100 5 1200 30V0Z"/></svg>
+  </div>
+</div>
+
+<main>
+<div id="stage">
+
+  <!-- ═══════════ SCÈNE 1 — ACCUEIL ═══════════ -->
+  <section class="scene scene-hero is-first" id="accueil" aria-label="Accueil">
+    <div class="hero-bg"></div>
+    <div class="foliage foliage-back" data-set="hero-back"></div>
+    <h1 class="hero-title"><span class="gold-text" data-split="chars">Bissap Rek</span></h1>
+    <canvas class="gl" id="gl-hero" aria-hidden="true"></canvas>
+    <figure class="hero-still" hidden><img data-asset="bouteille-falaise" data-eager data-sizes="(max-width: 760px) 70vw, 30vw" alt="Une bouteille de Bissap Rek posée sur un chemin, face à la mer"></figure>
+    <div class="foliage foliage-front" data-set="hero-front"></div>
+    <div class="hero-copy">
+      <p class="hero-sub">Le bonheur avec un grand&nbsp;B</p>
+      <p class="hero-line">Fait maison à Dunkerque <i>·</i> 100&nbsp;% naturel <i>·</i> Sans conservateurs</p>
+      <a class="btn btn-gold btn-mag" href="https://wa.me/33782682849?text=Bonjour%20Bissap%20Rek%20!%20Je%20voudrais%20commander." target="_blank" rel="noopener">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3a9 9 0 0 0-7.8 13.5L3 21l4.6-1.2A9 9 0 1 0 12 3z"/><path d="M8.6 8.4c.3-.6.9-.6 1.1 0l.6 1.5c.1.3 0 .6-.2.8l-.5.5a6 6 0 0 0 3.1 3.1l.5-.5c.2-.2.5-.3.8-.2l1.5.6c.6.2.6.8 0 1.1-1 .6-2.3.8-4.2-.5a10 10 0 0 1-3.1-3.1c-1.3-1.9-1.1-3.2-.5-4.3z" class="fill"/></svg>
+        Commander sur WhatsApp
+      </a>
+    </div>
+    <p class="hero-hint"><span class="hint-rotate">↻ Fais tourner la bouteille</span><span class="hint-scroll">Défile pour plonger <i class="drip"></i></span></p>
+    <div class="hero-dive" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+  </section>
+
+  <!-- ═══════════ SCÈNE 2 — L'HISTOIRE ═══════════ -->
+  <section class="scene scene-histoire" id="histoire" aria-label="L'histoire">
+    <div class="lace lace-dark lace-top"></div>
+    <div class="foliage" data-set="histoire"></div>
+    <p class="chapter-tag"><span>Chapitre II</span> L'histoire</p>
+    <div class="flower-wrap" aria-hidden="true"><svg class="flower" viewBox="-110 -110 220 220"></svg></div>
+    <p class="story" data-split="words">Traditionnellement servi en Afrique de l'Ouest, le bissap est une boisson fraîche aux fleurs d'hibiscus. Ici, il est préparé à la main, à Dunkerque.</p>
+    <blockquote class="quote">
+      <span class="quote-rule" aria-hidden="true"></span>
+      <p data-split="chars">« Ce qu'on fait avec cœur laisse toujours un goût particulier. »</p>
+      <cite>— Bissap Rek</cite>
+    </blockquote>
+    <div class="lace lace-dark lace-bottom"></div>
+  </section>
+
+  <!-- ═══════════ SCÈNE 3 — LE FILET ═══════════ -->
+  <section class="scene scene-filet" id="filet" aria-label="Le filet de bissap">
+    <div class="lace lace-top"></div>
+    <div class="foliage" data-set="filet"></div>
+    <p class="chapter-tag"><span>Chapitre III</span> Le filet</p>
+    <p class="filet-title">Suis le filet…</p>
+    <svg class="filet-svg filet-back" aria-hidden="true"></svg>
+    <div class="snaps">
+      <figure class="snap" data-k="0"><div class="snap-frame deco-frame"><img data-asset="bouteille-falaise" alt="Une bouteille de Bissap Rek sur un chemin de randonnée au bord de la mer"></div><figcaption>En balade</figcaption></figure>
+      <figure class="snap" data-k="1"><div class="snap-frame deco-frame"><img data-asset="bouteille-arbre" alt="Une bouteille de Bissap Rek posée contre un tronc d'arbre"></div><figcaption>À l'ombre des arbres</figcaption></figure>
+      <figure class="snap" data-k="2"><div class="snap-frame deco-frame"><img data-asset="bouteille-table" alt="Une bouteille de Bissap Rek sur une table de brunch"></div><figcaption>À table</figcaption></figure>
+      <figure class="snap" data-k="3"><div class="snap-frame deco-frame"><img data-asset="versement" alt="Du bissap versé dans un verre avec des glaçons et de la menthe"></div><figcaption>Bien frais</figcaption></figure>
+    </div>
+    <svg class="filet-svg filet-front" aria-hidden="true"></svg>
+    <p class="filet-end">…jusqu'à ton pack.</p>
+  </section>
+
+  <!-- ═══════════ SCÈNE 4 — LES PACKS ═══════════ -->
+  <section class="scene scene-packs" id="packs" aria-label="Les packs">
+    <p class="chapter-tag"><span>Chapitre IV</span> Les packs</p>
+    <div class="packs-track">
+      <svg class="packs-filet" aria-hidden="true"></svg>
+
+      <article class="pack" data-pack="0">
+        <div class="foliage" data-set="pack-0"></div>
+        <span class="pack-num" aria-hidden="true">01</span>
+        <h2 class="pack-title"><span data-split="chars">DUO</span></h2>
+        <figure class="pack-photo deco-frame tilt"><img data-asset="bouteille-1l" alt="Une bouteille de Bissap Rek 1 litre avec des fleurs d'hibiscus séchées"></figure>
+        <div class="pack-tag">
+          <p class="tag-kicker">N°&nbsp;01 · Pack</p>
+          <p class="tag-desc">2 bouteilles de 1&nbsp;L</p>
+          <p class="tag-note">Une pour toi, une à partager.</p>
+          <p class="tag-price">14&nbsp;€</p>
+          <button class="btn btn-red btn-mag" type="button" data-add="duo">Je le veux</button>
+        </div>
+      </article>
+
+      <article class="pack" data-pack="1">
+        <div class="foliage" data-set="pack-1"></div>
+        <span class="pack-num" aria-hidden="true">02</span>
+        <h2 class="pack-title"><span data-split="chars">SPORTIF</span></h2>
+        <figure class="pack-photo deco-frame tilt"><img data-asset="coffret-3x500" alt="Coffret rouge avec trois bouteilles de Bissap Rek de 500 mL"></figure>
+        <div class="pack-tag">
+          <p class="tag-kicker">N°&nbsp;02 · Pack</p>
+          <p class="tag-desc">3 bouteilles de 500&nbsp;mL</p>
+          <p class="tag-note">Le format qui se glisse dans le sac.</p>
+          <p class="tag-price">13&nbsp;€</p>
+          <button class="btn btn-red btn-mag" type="button" data-add="sportif">Je le veux</button>
+        </div>
+      </article>
+
+      <article class="pack" data-pack="2">
+        <div class="foliage" data-set="pack-2"></div>
+        <span class="pack-num" aria-hidden="true">03</span>
+        <h2 class="pack-title"><span data-split="chars">ÉVÉNEMENT</span></h2>
+        <figure class="pack-photo deco-frame tilt"><img data-asset="coffret-3x1l" alt="Coffret cadeau rouge avec trois bouteilles de Bissap Rek de 1 litre"></figure>
+        <div class="pack-tag">
+          <p class="tag-kicker">N°&nbsp;03 · Pack</p>
+          <p class="tag-desc">3 bouteilles de 1&nbsp;L</p>
+          <p class="tag-note">Pour les fêtes et les repas de famille.</p>
+          <p class="tag-price" data-price="evenement">[PRIX À CONFIRMER]</p>
+          <button class="btn btn-red btn-mag" type="button" data-add="evenement">Je le veux</button>
+        </div>
+      </article>
+
+      <article class="pack" data-pack="3">
+        <div class="foliage" data-set="pack-3"></div>
+        <span class="pack-num" aria-hidden="true">04</span>
+        <h2 class="pack-title pack-title-small"><span data-split="chars">À L'UNITÉ</span></h2>
+        <figure class="pack-photo deco-frame tilt"><img data-asset="verre-menthe" alt="Une bouteille de Bissap Rek 1 litre à côté d'un verre de bissap avec de la menthe"></figure>
+        <div class="pack-tag pack-tag-double">
+          <p class="tag-kicker">N°&nbsp;04 · À l'unité</p>
+          <div class="tag-row">
+            <p class="tag-desc">Bouteille 1&nbsp;L</p><p class="tag-price">7,50&nbsp;€</p>
+            <button class="btn btn-red btn-small btn-mag" type="button" data-add="u1l">Je la veux</button>
+          </div>
+          <div class="tag-row">
+            <p class="tag-desc">Bouteille 500&nbsp;mL</p><p class="tag-price" data-price="u500">[PRIX À CONFIRMER]</p>
+            <button class="btn btn-red btn-small btn-mag" type="button" data-add="u500">Je la veux</button>
+          </div>
+        </div>
+      </article>
+    </div>
+    <div class="packs-dots" aria-hidden="true"><i class="on"></i><i></i><i></i><i></i></div>
+  </section>
+
+  <!-- ═══════════ SCÈNE 5 — VERSE TON BISSAP ═══════════ -->
+  <section class="scene scene-verse" id="verse" aria-label="Verse ton bissap">
+    <div class="nature-bg"></div>
+    <div class="foliage" data-set="verse"></div>
+    <p class="chapter-tag"><span>Chapitre V</span> À toi de jouer</p>
+    <h2 class="verse-title">Verse ton bissap</h2>
+    <div class="pour-zone" role="button" tabindex="0" aria-label="Maintiens pour verser le bissap dans le verre">
+      <canvas class="gl" id="gl-pour" aria-hidden="true"></canvas>
+      <svg class="pour-2d" viewBox="0 0 200 260" hidden aria-hidden="true"></svg>
+    </div>
+    <p class="pour-hint"><span class="press-dot"></span>Maintiens ton doigt pour verser</p>
+    <div class="pour-meter" aria-hidden="true"><span></span></div>
+    <p class="sante" aria-live="polite"><span data-split="chars">Santé&nbsp;!</span> <svg class="star"><use href="#star4"/></svg></p>
+    <button class="pour-reset" type="button" hidden>Re-remplir</button>
+    <figure class="pour-video deco-frame">
+      <video muted loop playsinline preload="none" aria-label="Vidéo : du bissap versé sur des glaçons"></video>
+      <figcaption>En vrai</figcaption>
+    </figure>
+  </section>
+
+  <!-- ═══════════ SCÈNE 6 — T'AS SOIF ? ═══════════ -->
+  <section class="scene scene-soif" id="soif" aria-label="Le petit test : t'as soif ?">
+    <div class="lace lace-top"></div>
+    <div class="foliage" data-set="soif"></div>
+    <p class="chapter-tag"><span>Chapitre VI</span> Le petit test</p>
+    <div class="quiz">
+      <div class="quiz-trail" aria-hidden="true"></div>
+      <div class="quiz-current" aria-live="polite"></div>
+    </div>
+    <div class="quiz-end" hidden>
+      <div class="drop-stage"><canvas class="gl" id="gl-drop" aria-hidden="true"></canvas></div>
+      <div class="quiz-final-box"><p class="quiz-final">Bois du Bissap Rek&nbsp;!</p></div>
+      <div class="quiz-reco" aria-live="polite"></div>
+      <button class="quiz-replay" type="button">Refaire le test</button>
+    </div>
+    <canvas class="confetti" aria-hidden="true"></canvas>
+    <div class="lace lace-bottom"></div>
+  </section>
+
+  <!-- ═══════════ SCÈNE 7 — CE QU'IL Y A DEDANS ═══════════ -->
+  <section class="scene scene-dedans" id="dedans" aria-label="Ce qu'il y a dedans">
+    <div class="wipe-edge lace lace-wipe" aria-hidden="true"></div>
+    <div class="foliage" data-set="dedans"></div>
+    <p class="chapter-tag"><span>Chapitre VII</span> Dedans</p>
+    <figure class="dedans-photo deco-frame"><img data-asset="cartes-dentelle" alt="Cartes Bissap Rek calligraphiées avec une dentelle bordeaux"></figure>
+    <div class="old-label deco-frame">
+      <p class="ol-kicker">Bissap Rek · Originale</p>
+      <h2 class="ol-title">Ce qu'il y a dedans</h2>
+      <ul class="ol-list">
+        <li>Fleurs d'hibiscus</li>
+        <li>Fait maison</li>
+        <li>Sans caféine</li>
+        <li>Sans conservateurs</li>
+      </ul>
+      <div class="ol-stamp" aria-hidden="true"><svg viewBox="0 0 120 120"><defs><path id="stamp-circle" d="M60 60m-44 0a44 44 0 1 1 88 0a44 44 0 1 1 -88 0"/></defs><circle cx="60" cy="60" r="56"/><circle cx="60" cy="60" r="33"/><text><textPath href="#stamp-circle">FAIT MAISON · DUNKERQUE · FAIT MAISON · </textPath></text><text x="60" y="70" text-anchor="middle" class="stamp-b">B</text></svg></div>
+    </div>
+    <ul class="dedans-lines">
+      <li>Une boisson fraîche, acidulée et naturellement colorée</li>
+      <li>Riche en saveurs, sans caféine ni conservateurs</li>
+      <li class="delicieux">Et surtout… c'est délicieux&nbsp;!</li>
+    </ul>
+    <div class="outro-cover" aria-hidden="true"><div class="lace lace-dark lace-bottom"></div></div>
+  </section>
+
+</div>
+
+<!-- ═══════════ SCÈNE 8 — COMMANDER ═══════════ -->
+<section class="commander" id="commander" aria-label="Commander">
+  <div class="lace lace-dark lace-top"></div>
+  <div class="foliage" data-set="commander"></div>
+  <div class="order deco-frame">
+    <p class="chapter-tag"><span>Chapitre VIII</span> Commander</p>
+    <h2 class="order-title">Ta commande</h2>
+    <p class="order-sub">Choisis tes packs, on s'occupe du reste sur WhatsApp.</p>
+    <div class="cart" id="cart"></div>
+    <div class="cart-total"><span>Total</span><strong id="cart-total">0&nbsp;€</strong></div>
+    <p class="cart-note" id="cart-note" hidden></p>
+    <a class="btn btn-whatsapp btn-mag" id="send-order" href="https://wa.me/33782682849" target="_blank" rel="noopener" aria-disabled="true">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3a9 9 0 0 0-7.8 13.5L3 21l4.6-1.2A9 9 0 1 0 12 3z"/></svg>
+      Envoyer ma commande sur WhatsApp
+    </a>
+    <p class="order-empty" id="order-empty">Ajoute au moins un article avec le bouton <b>+</b>.</p>
+  </div>
+
+  <div class="infos">
+    <p class="infos-strong">Livraison sur le Dunkerquois <i>·</i> Commandes via WhatsApp uniquement</p>
+    <ul class="contacts">
+      <li><a href="https://wa.me/33782682849" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3a9 9 0 0 0-7.8 13.5L3 21l4.6-1.2A9 9 0 1 0 12 3z"/></svg><span><small>WhatsApp</small>07&nbsp;82&nbsp;68&nbsp;28&nbsp;49</span></a></li>
+      <li><a href="https://www.instagram.com/bissap_rek/" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 8.5A1.5 1.5 0 0 1 4.5 7h3l1.5-2.5h6L16.5 7h3A1.5 1.5 0 0 1 21 8.5v9a1.5 1.5 0 0 1-1.5 1.5h-15A1.5 1.5 0 0 1 3 17.5z"/><circle cx="12" cy="12.5" r="3.6"/></svg><span><small>Instagram</small>@bissap_rek</span></a></li>
+      <li><a href="https://www.snapchat.com/add/bissap_rek" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5.5h16a1 1 0 0 1 1 1v9a1 1 0 0 1-1 1h-9l-4.5 3.5v-3.5H4a1 1 0 0 1-1-1v-9a1 1 0 0 1 1-1z"/><path d="M8 10.5h8M8 13h5"/></svg><span><small>Snapchat</small>bissap_rek</span></a></li>
+      <li><a href="mailto:bissap.rek@gmail.com"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5.5" width="18" height="13" rx="2"/><path d="M3.5 6.5l8.5 6.5 8.5-6.5"/></svg><span><small>E-mail</small>bissap.rek@gmail.com</span></a></li>
+    </ul>
+    <blockquote class="quote-small">« Ce qui donne de la valeur à un instant, ce n'est pas sa durée, mais la place qu'il prend dans nos souvenirs. »</blockquote>
+  </div>
+
+  <footer class="footer">
+    <p class="footer-name">Bissap Rek</p>
+    <p>Site réalisé par <a href="https://atelieryacine.fr" target="_blank" rel="noopener">Atelier Yacine</a></p>
+  </footer>
+</section>
+</main>
+
+<a class="float-cta" href="#commander" data-goto="commander">
+  <span>Ma commande</span><b data-cart-count>0</b>
+</a>
+
+<script src="vendor/gsap/gsap.min.js"></script>
+<script src="vendor/gsap/ScrollTrigger.min.js"></script>
+<script src="vendor/lenis/lenis.min.js"></script>
+<script type="module" src="main.js"></script>
+</body>
+</html>

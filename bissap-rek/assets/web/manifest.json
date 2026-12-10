@@ -1,0 +1,92 @@
+{
+ "images": {
+  "logo": {
+   "widths": [
+    240,
+    480
+   ],
+   "ratio": 0.8125
+  },
+  "etiquette": {
+   "widths": [
+    480
+   ],
+   "ratio": 0.6184,
+   "texture": "etiquette-texture.webp",
+   "textureRatio": 1.9692,
+   "rouge": "#7a2724"
+  },
+  "bouteille-falaise": {
+   "widths": [
+    480,
+    960
+   ],
+   "ratio": 0.8128
+  },
+  "bouteille-arbre": {
+   "widths": [
+    480,
+    960
+   ],
+   "ratio": 0.8082
+  },
+  "bouteille-table": {
+   "widths": [
+    480,
+    960
+   ],
+   "ratio": 0.9083
+  },
+  "bouteille-1l": {
+   "widths": [
+    480,
+    960
+   ],
+   "ratio": 0.732
+  },
+  "verre-menthe": {
+   "widths": [
+    480,
+    960
+   ],
+   "ratio": 0.8091
+  },
+  "versement": {
+   "widths": [
+    480,
+    960
+   ],
+   "ratio": 0.7944
+  },
+  "coffret-3x1l": {
+   "widths": [
+    480,
+    960
+   ],
+   "ratio": 0.9957
+  },
+  "coffret-3x500": {
+   "widths": [
+    480,
+    960
+   ],
+   "ratio": 0.7809
+  },
+  "cartes-dentelle": {
+   "widths": [
+    480,
+    960
+   ],
+   "ratio": 0.7432
+  },
+  "nature-flou": {
+   "file": "nature-flou.webp",
+   "ratio": 0.7947
+  }
+ },
+ "video": {
+  "src": "versement.mp4",
+  "poster": "versement-poster.webp",
+  "ratio": 0.7407
+ }
+}
