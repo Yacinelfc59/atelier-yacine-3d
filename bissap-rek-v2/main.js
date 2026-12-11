@@ -1,12 +1,11 @@
-/* Bissap Rek — interactions sobres : apparitions, filets dorés, gravures,
-   menu mobile, carte cliquable, formulaire de réservation. */
+/* Bissap Rek — interactions sobres : apparitions, gravures dessinées,
+   menu mobile, fiches produit, formulaire de réservation. */
 (function () {
   'use strict';
 
   var racine = document.documentElement;
   racine.classList.add('js');
   var mouvementReduit = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-  var NS = 'http://www.w3.org/2000/svg';
   var aIO = 'IntersectionObserver' in window;
 
   function surVisible(elements, rappel, options) {
@@ -65,51 +64,6 @@
     if (rang && !mouvementReduit) el.style.transitionDelay = Math.min(rang * 90, 360) + 'ms';
     el.classList.add('visible');
   });
-
-  /* ---------- Cadres à double filet doré ---------- */
-  var COIN = 'M26 .5H6.5Q.5 .5 .5 6.5V26M26 4.5H10.5V10.5H4.5V26' +
-    'M12.5 12.5C18.5 13.3 23.3 18.1 24.4 24.4C18.1 23.3 13.3 18.5 12.5 12.5Z' +
-    'M14.8 8.6C19.8 8.4 23.6 10.6 23.2 14C23 15.8 21 16.2 20.2 14.8' +
-    'M8.6 14.8C8.4 19.8 10.6 23.6 14 23.2C15.8 23 16.2 21 14.8 20.2';
-
-  function creer(nom, attributs) {
-    var el = document.createElementNS(NS, nom);
-    for (var cle in attributs) el.setAttribute(cle, attributs[cle]);
-    return el;
-  }
-
-  function dessinerCadre(cadre) {
-    var l = cadre.offsetWidth, h = cadre.offsetHeight;
-    if (!l || !h) return;
-    if (cadre._taille === l + 'x' + h) return;
-    cadre._taille = l + 'x' + h;
-    var ancien = cadre.querySelector(':scope > .cadre__svg');
-    if (ancien) ancien.remove();
-    var svg = creer('svg', { 'class': 'cadre__svg', viewBox: '0 0 ' + l + ' ' + h, 'aria-hidden': 'true', focusable: 'false' });
-    var m = 26;
-    [[0.5, 1], [4.5, 0.5]].forEach(function (f) {
-      var a = f[0];
-      svg.appendChild(creer('path', {
-        'class': 'cadre__filet', 'stroke-width': f[1], pathLength: 1,
-        d: 'M' + m + ' ' + a + 'H' + (l - m) + 'M' + (l - a) + ' ' + m + 'V' + (h - m) +
-           'M' + (l - m) + ' ' + (h - a) + 'H' + m + 'M' + a + ' ' + (h - m) + 'V' + m
-      }));
-    });
-    [[0, 0, 1, 1], [l, 0, -1, 1], [l, h, -1, -1], [0, h, 1, -1]].forEach(function (c) {
-      svg.appendChild(creer('path', { 'class': 'cadre__coin', d: COIN, transform: 'translate(' + c[0] + ' ' + c[1] + ') scale(' + c[2] + ' ' + c[3] + ')' }));
-      svg.appendChild(creer('circle', { 'class': 'cadre__point', cx: c[0] + c[2] * 6.5, cy: c[1] + c[3] * 6.5, r: 1.3 }));
-    });
-    cadre.appendChild(svg);
-    cadre.classList.add('cadre--svg');
-  }
-
-  var cadres = Array.prototype.slice.call(document.querySelectorAll('.cadre'));
-  cadres.forEach(dessinerCadre);
-  if ('ResizeObserver' in window) {
-    var ro = new ResizeObserver(function (entrees) { entrees.forEach(function (e) { dessinerCadre(e.target); }); });
-    cadres.forEach(function (c) { ro.observe(c); });
-  }
-  surVisible(cadres, function (c) { c.classList.add('trace'); }, { threshold: 0.2 });
 
   /* ---------- Gravures : insérées dans la page, puis dessinées trait par trait ---------- */
   var cacheGravures = {};
@@ -201,11 +155,11 @@
     if (champ) setTimeout(function () { champ.focus({ preventScroll: true }); }, mouvementReduit ? 0 : 650);
   }
 
-  // Lignes de La Carte : préremplissent le produit
-  Array.prototype.forEach.call(document.querySelectorAll('.ligne[data-produit]'), function (ligne) {
-    ligne.addEventListener('click', function () {
+  // Boutons « Réserver » des fiches produit : préremplissent le produit
+  Array.prototype.forEach.call(document.querySelectorAll('button[data-produit]'), function (bouton) {
+    bouton.addEventListener('click', function () {
       choisirOnglet('particulier');
-      selectProduit.value = ligne.getAttribute('data-produit');
+      selectProduit.value = bouton.getAttribute('data-produit');
       selectProduit.closest('.champ').classList.remove('champ--erreur');
       allerAuFormulaire(formulaire.elements.prenom);
     });

@@ -73,17 +73,8 @@ def main():
         for ligne in enregistrer(img, nom):
             print(ligne)
 
-    # Logo : le fond crème extérieur devient transparent (le verre garde son
-    # remplissage), pour se poser sur n'importe quel crème du site.
-    logo = charger("logo", "RGB")
-    transparent = detourer(logo)
-    transparent.save(SORTIE / "logo.webp", "WEBP", quality=92, method=6)
-    transparent.save(SORTIE / "logo.png", optimize=True)
-    for taille, nom in ((64, "favicon.png"), (180, "apple-touch-icon.png")):
-        carre = Image.new("RGBA", (max(logo.size) + 24,) * 2, (246, 239, 228, 255))
-        carre.alpha_composite(transparent, ((carre.width - logo.width) // 2, (carre.height - logo.height) // 2))
-        carre.convert("RGB").resize((taille, taille), Image.LANCZOS).save(SORTIE / nom, optimize=True)
-    print("logo.webp, logo.png, favicon.png, apple-touch-icon.png")
+    # Le logo, l'icône d'onglet et le pictogramme sont préparés par preparer-logo.py
+    # à partir des fichiers originaux du site bissaprek.com.
 
 
 def detourer(img, seuil_bas=10, seuil_haut=46):
