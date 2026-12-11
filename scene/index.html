@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>Atelier Yacine — Construit pièce par pièce</title>
+<style>
+  @font-face { font-family: 'Instrument Serif'; font-style: normal; font-weight: 400; src: url(fonts/InstrumentSerif-Regular.woff2) format('woff2'); }
+  @font-face { font-family: 'Instrument Serif'; font-style: italic; font-weight: 400; src: url(fonts/InstrumentSerif-Italic.woff2) format('woff2'); }
+  @font-face { font-family: 'Work Sans'; font-style: normal; font-weight: 300 600; src: url(fonts/WorkSans.woff2) format('woff2'); }
+  html, body { margin: 0; padding: 0; background: #0B1440; overflow: hidden; }
+  #stage { position: relative; width: 1080px; height: 1920px; overflow: hidden; }
+  canvas { display: block; width: 1080px; height: 1920px; }
+  #scrim { position: absolute; inset: 0; opacity: 0; pointer-events: none;
+    background: radial-gradient(ellipse 75% 42% at 50% 47%, rgba(11,20,64,0.78) 0%, rgba(11,20,64,0.5) 55%, rgba(11,20,64,0.18) 100%); }
+  #title {
+    position: absolute; left: 0; right: 0; top: 0; bottom: 0;
+    display: flex; flex-direction: column; align-items: center; justify-content: center; padding-bottom: 80px; box-sizing: border-box;
+    pointer-events: none; text-align: center; color: #F4EFE7;
+  }
+  #headline {
+    font-family: 'Instrument Serif', serif; font-weight: 400;
+    font-size: 104px; line-height: 1.04; letter-spacing: -0.01em;
+    max-width: 860px; margin: 0; opacity: 0;
+    text-shadow: 0 0 40px rgba(11,20,64,0.55);
+  }
+  #headline em { font-style: italic; color: #F4EFE7; }
+  #rule { width: 0px; height: 1px; background: #8DAA92; margin: 58px 0 40px; opacity: 0; }
+  #brand {
+    font-family: 'Work Sans', sans-serif; font-weight: 500; font-size: 27px;
+    letter-spacing: 0.42em; padding-left: 0.42em; color: #F4EFE7; opacity: 0;
+  }
+</style>
+</head>
+<body>
+<div id="stage">
+  <div id="scrim"></div>
+  <div id="title">
+    <h1 id="headline"><span class="l">Chaque site,</span><br><span class="l">construit avec</span><br><span class="l">le souci <em>du détail.</em></span></h1>
+    <div id="rule"></div>
+    <div id="brand">ATELIER YACINE</div>
+  </div>
+</div>
+<script type="importmap">
+{ "imports": { "three": "/node_modules/three/build/three.module.js", "three/addons/": "/node_modules/three/examples/jsm/" } }
+</script>
+<script type="module" src="main.js"></script>
+</body>
+</html>
