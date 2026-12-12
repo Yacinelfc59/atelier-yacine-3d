@@ -519,7 +519,7 @@ const dofPass = new ShaderPass({
       vec2 px = 1.0 / uRes;
       float cz = linZ(vUv); float cs = coc(cz);
       vec3 col = texture2D(tDiffuse, vUv).rgb; float tot = 1.0;
-      if (uMax < 0.5) { gl_FragColor = vec4(col,1.0); return; }
+      if (uMax < 0.5) { gl_FragColor = vec4(min(col, vec3(4.0)),1.0); return; }
       float rot = fract(52.9829189 * fract(dot(gl_FragCoord.xy, vec2(0.06711056, 0.00583715)))) * 6.2831853;
       for (int i = 0; i < N; i++) {
         float fi = float(i) + 0.5;
@@ -532,7 +532,11 @@ const dofPass = new ShaderPass({
         float m = smoothstep(r - 1.5, r + 1.5, ss);
         col += mix(col / tot, sc, m); tot += 1.0;
       }
-      gl_FragColor = vec4(col / tot, 1.0);
+      col /= tot;
+      // limite les pics spéculaires isolés (évite un éclair de bloom sur une seule image)
+      float l = max(max(col.r, col.g), col.b);
+      col *= l > 4.0 ? (4.0 + log(1.0 + l - 4.0) * 0.5) / l : 1.0;
+      gl_FragColor = vec4(col, 1.0);
     }`,
 });
 dofPass.uniforms.tDepth.value = gtao.depthTexture;

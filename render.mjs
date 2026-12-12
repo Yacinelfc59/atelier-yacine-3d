@@ -49,8 +49,8 @@ if (mode === 'stills') {
   const start = +(process.argv[3] || 0), end = +(process.argv[4] || N);
   const outFile = process.argv[5] || path.join(ROOT, 'atelier-yacine-construit.mp4');
   const ff = spawn('ffmpeg', ['-y', '-f', 'image2pipe', '-framerate', String(FPS), '-c:v', 'mjpeg', '-i', '-',
-    '-vf', 'scale=1080:1920:flags=lanczos,format=yuv420p', '-c:v', 'libx264', '-preset', 'slow', '-crf', '16',
-    '-pix_fmt', 'yuv420p', '-r', String(FPS), '-movflags', '+faststart', '-an', outFile], { stdio: ['pipe', 'inherit', 'inherit'] });
+    '-vf', 'scale=1080:1920:flags=lanczos', '-c:v', 'libx264',
+    ...(process.env.LOSSLESS ? ['-preset', 'medium', '-qp', '0', '-pix_fmt', 'yuv444p'] : ['-preset', 'slow', '-crf', '16', '-pix_fmt', 'yuv420p']), '-r', String(FPS), '-movflags', '+faststart', '-an', outFile], { stdio: ['pipe', 'inherit', 'inherit'] });
   const T0 = Date.now();
   for (let i = start; i < end; i++) {
     await frame(i / FPS);
